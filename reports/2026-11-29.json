@@ -1,0 +1,97 @@
+{
+  "date": "2026-11-29",
+  "headline": "XR の機能要求を grant の差分として見せ、開始意図を短い証跡にする",
+  "headlineEn": "Treat XR feature requests as grants and session starts as short intent receipts",
+  "summary": "W3C WebXR Device API、MDN の enabledFeatures、Immersive Web の公式 samples を参照し、要求と実際の有効機能の差を安全な表現へ変える本命試作と、ユーザー操作から session request までを追う派生試作を自作しました。",
+  "summaryEn": "Two original prototypes make granted session features and explicit activation paths visible and inspectable.",
+  "keyTopics": [
+    "WebXR session は対応確認後、ユーザーの一過性アクティベーション内で requestSession() を呼ぶ流れが基本になる。",
+    "requiredFeatures は session 成立条件、optionalFeatures は成立後に実際に有効化されたかを enabledFeatures で確認する。",
+    "未 grant の機能を推測してアンカーや手入力として扱わず、機能に応じた表現の代替ルートを用意する。",
+    "公式 samples は API を一つずつ読むための参照として使い、公開アーカイブには自作の最小試作を蓄積する。"
+  ],
+  "keyTopicsEn": [
+    "Session requests belong to explicit transient activation.",
+    "Enabled features are the runtime contract, not merely a wish list.",
+    "A missing grant should select a fallback rather than trigger inference.",
+    "Official samples remain references; the archive holds original prototypes."
+  ],
+  "links": [
+    {
+      "label": "Today's main sample: Feature Grant Orbit",
+      "url": "../outputs/2026-11-29_html_feature_grant_orbit.html"
+    },
+    {
+      "label": "Today's derivative sample: Activation Receipt Trail",
+      "url": "../outputs/2026-11-29_html_activation_receipt_trail.html"
+    },
+    {
+      "label": "W3C — WebXR Device API",
+      "url": "https://www.w3.org/TR/webxr/"
+    },
+    {
+      "label": "MDN — XRSession.enabledFeatures",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/XRSession/enabledFeatures"
+    },
+    {
+      "label": "Immersive Web — WebXR Samples",
+      "url": "https://github.com/immersive-web/webxr-samples"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "W3C の WebXR Device API は、対応を問い合わせ、ユーザー操作を待ち、その操作の中で session を要求し、frame loop に入る流れを示します。MDN の enabledFeatures は required と optional を要求後の実行時契約として読み直すための小さく重要な窓口です。公式 samples は一機能ずつを分離して読める参照ですが、ここでは外部デモを並べず、差分そのものを触れる自作試作にしました。",
+      "bodyEn": "The runtime grant, not the requested list, is the reliable contract."
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命 Feature Grant Orbit は local / hit-test / anchors を別軌道にし、grant された軌道だけを発光させます。anchors がない場合は surface orbit に、hit-test もない場合は local fallback に移り、存在しない能力を補完しません。派生 Activation Receipt Trail は意図→request→session→first frame の短い経路を表示し、遅延 request や取消を再試行ではなく次の明示操作待ちにします。",
+      "bodyEn": "The main prototype renders grants as routes; the derivative renders activation as a deliberate trail."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "開始ボタンの event handler 内で navigator.xr.requestSession(mode, { requiredFeatures, optionalFeatures }) を呼び、成功後に session.enabledFeatures を読み取ります。分岐は要求配列ではなく enabledFeatures に基づけます。失敗時は request を即時に繰り返さず、機能名・モード・ユーザーに見せた代替を receipt として残すと、端末差の説明に使えます。",
+      "bodyEn": "Request inside the activation handler and branch only on enabledFeatures."
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ",
+      "titleEn": "Sample data potential and combinations",
+      "body": "要求機能、grant 機能、代替ルート、開始意図の時系列は、カメラ画像や生の空間座標を保存せずに扱える運用データです。展示では軌道の色を音や照明へ渡せ、業務 UI では『なぜアンカー保存ができないか』を説明でき、AI 連携では入力を許可された feature の範囲に制限する境界にもできます。",
+      "bodyEn": "Grant receipts are lightweight data for experience, operations, and capability-bounded AI."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "実機と埋め込み環境で optional feature がどの組み合わせで enabled になるか、Permissions Policy により開始前に何が分かるかを確認します。W3C Device API の更新、Layers / WebGPU 周辺で feature contract に触れる変更、公式 samples の新規テストも継続観察します。",
+      "bodyEn": "Observe runtime grants across devices and embedded policy boundaries."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命で session を要求し、anchors の grant を切り替えてから光の印を置いてください。world orbit と surface orbit の receipt が変わり、未 grant を推測しないことが分かります。派生では開始ジェスチャー直後の request と遅延 request を押し、後者が自動再試行されないことを確認します。",
+      "bodyEn": "Compare a granted route with a deliberately delayed request."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "調査: W3C Device API、MDN enabledFeatures、Immersive Web samples。設計: request と grant、intent と session を別の証跡にした。実装: Feature Grant Orbit と Activation Receipt Trail。次: 実 session の enabledFeatures と失敗理由を接続し、端末別の fallback を検証します。",
+      "bodyEn": "Research became two receipts; next is wiring real session telemetry."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "XR の互換性は、できると言って始めることではなく、今この session が許可した世界だけを丁寧に使うことで体験に変わります。代替を暗い失敗画面ではなく、表現の別軌道として設計すると、制約は次の操作を理解するための輪郭になります。",
+      "bodyEn": "A capability boundary can be a legible creative route, not a dead end."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 outputs/2026-11-29_html_feature_grant_orbit.html を実装しました。何が動くか: 要求・grant された local / hit-test / anchors を切り替え、配置が world / surface / local のどの代替ルートを取るかを見られます。次に足すなら実 XRSession の enabledFeatures と hit-test / anchor 結果を接続します。派生 outputs/2026-11-29_html_activation_receipt_trail.html も実装しました。何が動くか: 明示ジェスチャー、直後 request、遅延 request、取消の順を触れます。次に足すなら実 requestSession の例外名と Permissions Policy 結果を receipt に加えます。",
+      "bodyEn": "The main prototype maps grants to safe routes; the derivative maps explicit intent to session startup."
+    }
+  ]
+}

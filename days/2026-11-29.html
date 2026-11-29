@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XR の機能要求を grant の差分として見せ、開始意図を短い証跡にする | 2026-11-29</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .topic-list {
+      display: grid;
+      gap: 12px;
+      padding-left: 22px;
+      margin: 12px 0 0;
+    }
+
+    .topic-list li span {
+      display: block;
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GD2PHJX65F"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GD2PHJX65F');</script></head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.11.29</p>
+      <h1>XR の機能要求を grant の差分として見せ、開始意図を短い証跡にする</h1>
+      <p class="hero-subtitle">Treat XR feature requests as grants and session starts as short intent receipts</p>
+      <p>W3C WebXR Device API、MDN の enabledFeatures、Immersive Web の公式 samples を参照し、要求と実際の有効機能の差を安全な表現へ変える本命試作と、ユーザー操作から session request までを追う派生試作を自作しました。</p>
+      <p class="en-copy">Two original prototypes make granted session features and explicit activation paths visible and inspectable.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-11-29_html_feature_grant_orbit.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-11-28.html">← 2026.11.28</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>XR Feature Grant Orbit</h3>
+              <p>要求した WebXR feature と実際に grant された feature を分け、足りない時は世界の表現を安全な代替へ寄せる自作試作です。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-11-29_html_feature_grant_orbit.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>XR Activation Receipt Trail</h3>
+              <p>XR 開始のユーザー意図を短い経路として扱い、遅延した request や中断を「いつ・なぜ止めたか」まで見える化する派生試作です。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-11-29_html_activation_receipt_trail.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+      <section class="detail-block">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+        <ol class="topic-list">
+          
+            <li>
+              <span>WebXR session は対応確認後、ユーザーの一過性アクティベーション内で requestSession() を呼ぶ流れが基本になる。</span>
+              <span class="en-copy">Session requests belong to explicit transient activation.</span>
+            </li>
+          
+            <li>
+              <span>requiredFeatures は session 成立条件、optionalFeatures は成立後に実際に有効化されたかを enabledFeatures で確認する。</span>
+              <span class="en-copy">Enabled features are the runtime contract, not merely a wish list.</span>
+            </li>
+          
+            <li>
+              <span>未 grant の機能を推測してアンカーや手入力として扱わず、機能に応じた表現の代替ルートを用意する。</span>
+              <span class="en-copy">A missing grant should select a fallback rather than trigger inference.</span>
+            </li>
+          
+            <li>
+              <span>公式 samples は API を一つずつ読むための参照として使い、公開アーカイブには自作の最小試作を蓄積する。</span>
+              <span class="en-copy">Official samples remain references; the archive holds original prototypes.</span>
+            </li>
+          
+        </ol>
+      </section>
+  
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>W3C の WebXR Device API は、対応を問い合わせ、ユーザー操作を待ち、その操作の中で session を要求し、frame loop に入る流れを示します。MDN の enabledFeatures は required と optional を要求後の実行時契約として読み直すための小さく重要な窓口です。公式 samples は一機能ずつを分離して読める参照ですが、ここでは外部デモを並べず、差分そのものを触れる自作試作にしました。</p>
+          <p class="en-copy">The runtime grant, not the requested list, is the reliable contract.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction idea</span></span></h2>
+          <p>本命 Feature Grant Orbit は local / hit-test / anchors を別軌道にし、grant された軌道だけを発光させます。anchors がない場合は surface orbit に、hit-test もない場合は local fallback に移り、存在しない能力を補完しません。派生 Activation Receipt Trail は意図→request→session→first frame の短い経路を表示し、遅延 request や取消を再試行ではなく次の明示操作待ちにします。</p>
+          <p class="en-copy">The main prototype renders grants as routes; the derivative renders activation as a deliberate trail.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production note</span></span></h2>
+          <p>開始ボタンの event handler 内で navigator.xr.requestSession(mode, { requiredFeatures, optionalFeatures }) を呼び、成功後に session.enabledFeatures を読み取ります。分岐は要求配列ではなく enabledFeatures に基づけます。失敗時は request を即時に繰り返さず、機能名・モード・ユーザーに見せた代替を receipt として残すと、端末差の説明に使えます。</p>
+          <p class="en-copy">Request inside the activation handler and branch only on enabledFeatures.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ</span><span class="heading-pair-secondary">Sample data potential and combinations</span></span></h2>
+          <p>要求機能、grant 機能、代替ルート、開始意図の時系列は、カメラ画像や生の空間座標を保存せずに扱える運用データです。展示では軌道の色を音や照明へ渡せ、業務 UI では『なぜアンカー保存ができないか』を説明でき、AI 連携では入力を許可された feature の範囲に制限する境界にもできます。</p>
+          <p class="en-copy">Grant receipts are lightweight data for experience, operations, and capability-bounded AI.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>実機と埋め込み環境で optional feature がどの組み合わせで enabled になるか、Permissions Policy により開始前に何が分かるかを確認します。W3C Device API の更新、Layers / WebGPU 周辺で feature contract に触れる変更、公式 samples の新規テストも継続観察します。</p>
+          <p class="en-copy">Observe runtime grants across devices and embedded policy boundaries.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>本命で session を要求し、anchors の grant を切り替えてから光の印を置いてください。world orbit と surface orbit の receipt が変わり、未 grant を推測しないことが分かります。派生では開始ジェスチャー直後の request と遅延 request を押し、後者が自動再試行されないことを確認します。</p>
+          <p class="en-copy">Compare a granted route with a deliberately delayed request.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>調査: W3C Device API、MDN enabledFeatures、Immersive Web samples。設計: request と grant、intent と session を別の証跡にした。実装: Feature Grant Orbit と Activation Receipt Trail。次: 実 session の enabledFeatures と失敗理由を接続し、端末別の fallback を検証します。</p>
+          <p class="en-copy">Research became two receipts; next is wiring real session telemetry.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>XR の互換性は、できると言って始めることではなく、今この session が許可した世界だけを丁寧に使うことで体験に変わります。代替を暗い失敗画面ではなく、表現の別軌道として設計すると、制約は次の操作を理解するための輪郭になります。</p>
+          <p class="en-copy">A capability boundary can be a legible creative route, not a dead end.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidate</span></span></h2>
+          <p>本命 outputs/2026-11-29_html_feature_grant_orbit.html を実装しました。何が動くか: 要求・grant された local / hit-test / anchors を切り替え、配置が world / surface / local のどの代替ルートを取るかを見られます。次に足すなら実 XRSession の enabledFeatures と hit-test / anchor 結果を接続します。派生 outputs/2026-11-29_html_activation_receipt_trail.html も実装しました。何が動くか: 明示ジェスチャー、直後 request、遅延 request、取消の順を触れます。次に足すなら実 requestSession の例外名と Permissions Policy 結果を receipt に加えます。</p>
+          <p class="en-copy">The main prototype maps grants to safe routes; the derivative maps explicit intent to session startup.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="../outputs/2026-11-29_html_feature_grant_orbit.html" target="_blank" rel="noreferrer">Today's main sample: Feature Grant Orbit</a></li>
+          
+            <li><a href="../outputs/2026-11-29_html_activation_receipt_trail.html" target="_blank" rel="noreferrer">Today's derivative sample: Activation Receipt Trail</a></li>
+          
+            <li><a href="https://www.w3.org/TR/webxr/" target="_blank" rel="noreferrer">W3C — WebXR Device API</a></li>
+          
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/XRSession/enabledFeatures" target="_blank" rel="noreferrer">MDN — XRSession.enabledFeatures</a></li>
+          
+            <li><a href="https://github.com/immersive-web/webxr-samples" target="_blank" rel="noreferrer">Immersive Web — WebXR Samples</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-11-29_html_feature_grant_orbit.html" loading="lazy" title="XR Feature Grant Orbit"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>
