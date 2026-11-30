@@ -269,7 +269,7 @@
         Each card opens a page for that specific day. The site is organized around daily entries rather than only standalone samples, and it paginates automatically as the archive grows.
       </p>
       <div class="meta">
-        <span>days: 140</span>
+        <span>days: 141</span>
         <span>page: 1 / 12</span>
         <span>storage: localStorage likes</span>
       </div>
@@ -333,6 +333,29 @@
 
     <section class="grid">
       
+        <article class="card" data-slug="2026-11-30">
+          <div class="card-top">
+            <div>
+              <p class="date">2026.11.30</p>
+              <h2>WebXR の動的 viewport scale を品質ポリシーとフレーム内の確定順として触る</h2>
+              <p class="card-subtitle">Explore dynamic WebXR viewport scale as a quality policy and per-frame commit order</p>
+            </div>
+            <button class="like-button" type="button" data-slug="2026-11-30" aria-pressed="false">
+              <span class="heart">♡</span>
+              <span class="label">好き / Like</span>
+            </button>
+          </div>
+          <p class="description">W3C WebXR Device API と MDN の一次・公式資料を参照し、UA の推奨 scale を段階的に受け取る本命試作と、requestViewportScale() と getViewport() の同一フレーム内の順序を確かめる派生試作を自作しました。</p>
+          <p class="description en-copy">Two original prototypes make viewport-scale hysteresis and same-frame commit order visible.</p>
+          <p class="card-subtitle">samples: 2</p>
+          <div class="tags"><span class="tag">xr</span><span class="tag">html-surface</span></div>
+          <div class="actions">
+            <a class="primary" href="days/2026-11-30.html">その日のページ / Day</a>
+            <a class="secondary-link" href="outputs/2026-11-30_html_viewport_scale_hysteresis_studio.html">代表サンプル / Sample</a>
+          </div>
+        </article>
+      
+
         <article class="card" data-slug="2026-11-29">
           <div class="card-top">
             <div>
@@ -582,29 +605,6 @@
           <div class="actions">
             <a class="primary" href="days/2026-11-19.html">その日のページ / Day</a>
             <a class="secondary-link" href="outputs/2026-11-19_html_frame_rate_contract_lab.html">代表サンプル / Sample</a>
-          </div>
-        </article>
-      
-
-        <article class="card" data-slug="2026-11-18">
-          <div class="card-top">
-            <div>
-              <p class="date">2026.11.18</p>
-              <h2>信頼済み UI の前では XR 入力を閉じ、触覚を確定の確認に限定する</h2>
-              <p class="card-subtitle">Closing XR input for trusted UI and reserving haptics for committed actions</p>
-            </div>
-            <button class="like-button" type="button" data-slug="2026-11-18" aria-pressed="false">
-              <span class="heart">♡</span>
-              <span class="label">好き / Like</span>
-            </button>
-          </div>
-          <p class="description">WebXR の trusted UI と visibility を入力のプライバシー境界として捉え、入力遮断を可視化する本命と、確定後だけに触覚確認を送る派生の自作サンプル2本を制作しました。</p>
-          <p class="description en-copy">Two original prototypes make the trusted-UI input boundary and committed-only haptic acknowledgement inspectable.</p>
-          <p class="card-subtitle">samples: 2</p>
-          <div class="tags"><span class="tag">xr</span><span class="tag">html-surface</span></div>
-          <div class="actions">
-            <a class="primary" href="days/2026-11-18.html">その日のページ / Day</a>
-            <a class="secondary-link" href="outputs/2026-11-18_html_trusted_ui_input_curtain_lab.html">代表サンプル / Sample</a>
           </div>
         </article>
       

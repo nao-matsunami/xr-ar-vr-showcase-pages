@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebXR の動的 viewport scale を品質ポリシーとフレーム内の確定順として触る | 2026-11-30</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .topic-list {
+      display: grid;
+      gap: 12px;
+      padding-left: 22px;
+      margin: 12px 0 0;
+    }
+
+    .topic-list li span {
+      display: block;
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GD2PHJX65F"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GD2PHJX65F');</script></head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.11.30</p>
+      <h1>WebXR の動的 viewport scale を品質ポリシーとフレーム内の確定順として触る</h1>
+      <p class="hero-subtitle">Explore dynamic WebXR viewport scale as a quality policy and per-frame commit order</p>
+      <p>W3C WebXR Device API と MDN の一次・公式資料を参照し、UA の推奨 scale を段階的に受け取る本命試作と、requestViewportScale() と getViewport() の同一フレーム内の順序を確かめる派生試作を自作しました。</p>
+      <p class="en-copy">Two original prototypes make viewport-scale hysteresis and same-frame commit order visible.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-11-30_html_viewport_scale_hysteresis_studio.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-11-29.html">← 2026.11.29</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Viewport Scale Hysteresis Studio</h3>
+              <p>XRView の推奨 viewport scale を、瞬間的な負荷のたびに振らず、少数の段階と待ち時間で受け取る自作の品質制御試作です。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-11-30_html_viewport_scale_hysteresis_studio.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Viewport Commit Order Lab</h3>
+              <p>同一 animation frame で「scale を要求してから最初の getViewport で確定する」順序を、左右 view の小さな台本として確かめる自作試作です。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-11-30_html_viewport_commit_order_lab.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+      <section class="detail-block">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+        <ol class="topic-list">
+          
+            <li>
+              <span>WebXR の動的 viewport scale は再割当てをせず、XRView ごとにフレーム単位で render 領域を小さくできる仕組みである。</span>
+              <span class="en-copy">Dynamic viewport scaling changes a render region per view without reallocating.</span>
+            </li>
+          
+            <li>
+              <span>recommendedViewportScale は UA の性能判断を粗く渡す任意値で、null なら要求は安全に無視できる。</span>
+              <span class="en-copy">The UA recommendation is optional and privacy-conscious guidance.</span>
+            </li>
+          
+            <li>
+              <span>requestViewportScale() の値は、その frame の最初の getViewport() で適用・固定されるため、呼び出し順が描画の一部になる。</span>
+              <span class="en-copy">The first getViewport call commits the request for that frame.</span>
+            </li>
+          
+            <li>
+              <span>品質を揺らしすぎないため、少数の scale 段階と hysteresis を設け、視認性を守る floor を設計する。</span>
+              <span class="en-copy">Quantized hysteresis avoids distracting quality oscillation.</span>
+            </li>
+          
+        </ol>
+      </section>
+  
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>W3C の WebXR Device API は、品質を単に『解像度を下げる』のではなく、XRView 単位の viewport を現在の frame に合わせて変える契約として定義しています。推奨値は UA が出せる時だけ出し、細かい GPU 利用状況を露出しないよう量子化も推奨されています。今回は外部デモをカード化せず、この契約の二つの誤解しやすい点を自作の操作面にしました。</p>
+          <p class="en-copy">The specification frames quality as a per-view, per-frame contract rather than a generic resolution switch.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://www.w3.org/TR/webxr/" target="_blank" rel="noreferrer">W3C WebXR Device API</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction idea</span></span></h2>
+          <p>本命 Viewport Scale Hysteresis Studio は、重い／軽い frame と UA 推奨値の変化を操作し、0.95・0.80・0.65 の三段だけを二連続の根拠で移動します。派生 Viewport Commit Order Lab は、左右 view に対する request、最初の getViewport、確定後 request、次 frame を押せます。性能制御を裏方に隠さず、空間の密度が呼吸する演出として見せる出発点です。</p>
+          <p class="en-copy">One prototype smooths a scale policy; the other makes the API ordering tactile.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production note</span></span></h2>
+          <p>実装では各 XRFrame で pose.views を走査し、requestViewportScale が存在する時だけ 0 より大きく 1 以下の値を request します。その後の最初の baseLayer.getViewport(view) がその frame の適用点です。推奨値が null の時、view 数が左右二つとは限らない時、文字・手・近距離物体の可読性を守る最低品質を別途決める時を、同じ policy に含めます。</p>
+          <p class="en-copy">Guard the API, request before the first getViewport, and avoid assuming a stereo view count.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ</span><span class="heading-pair-secondary">Sample data potential and combinations</span></span></h2>
+          <p>frame 時間、requested scale、UA 推奨、実 viewport、view index は、カメラ画像や空間座標を保存せずに品質を説明できる軽いログです。展示では scale 段階を音の粒度や投影の密度へ接続でき、業務 UI では端末差の理由として提示でき、AI 生成物は品質 floor を下回る時だけ更新を保留できます。</p>
+          <p class="en-copy">Scale receipts can drive audiovisual density, operational explanation, and bounded generation.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>実機で recommendedViewportScale がどの頻度・段階で変わるか、projection layers と WebGL layer で品質ポリシーがどう異なるか、visible-blurred 時に調整を止めるべきかを観察します。W3C Device API の viewport・frame-rate 周辺、MDN の互換性表、Immersive Web の rendering samples も継続して見ます。</p>
+          <p class="en-copy">Observe real-device recommendation cadence, layer differences, and visibility-aware policy.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>本命で『重い frame』を二回押して scale が一段だけ下がることを見てから、『UA 推奨を揺らす』を試してください。派生では request→getViewport→確定後 request→次 frame→getViewport の順に押し、0.55 が次 frame まで適用されないことを確かめます。</p>
+          <p class="en-copy">Compare hysteresis with the request/getViewport ordering sequence.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>調査: W3C Device API と MDN rendering / requestViewportScale。設計: 品質変更を一段階の receipt にし、同一 frame の確定順を分離した。実装: Hysteresis Studio と Commit Order Lab。次: 実 XRSession の各 view・実 viewport と perceptual quality floor を接続します。</p>
+          <p class="en-copy">Research became a policy simulator and an ordering lab; next is real-session evidence.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>空間体験の品質は最大画質を固守することではなく、揺れを予測可能な節度へ変えることでもあります。frame の都合を暗黙に押しつけず、いつ何が確定したかを短い証跡にすると、性能制約も演出や信頼の輪郭になります。</p>
+          <p class="en-copy">Legible quality decisions can turn performance limits into trustworthy experience structure.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidate</span></span></h2>
+          <p>本命 outputs/2026-11-30_html_viewport_scale_hysteresis_studio.html を実装しました。何が動くか: 重い／軽い frame と UA 推奨を操作し、少数段階と hysteresis で viewport scale request が変わります。次に足すなら実 XRView の recommendedViewportScale・実測 frame 時間・可読性 floor を接続します。派生 outputs/2026-11-30_html_viewport_commit_order_lab.html も実装しました。何が動くか: requestViewportScale と最初の getViewport による確定、確定後の保留、次 frame を操作できます。次に足すなら実 WebGL viewport の寸法と可変 view 数を記録します。</p>
+          <p class="en-copy">The main sample applies a bounded quality policy; the derivative stages the per-frame commit order.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="../outputs/2026-11-30_html_viewport_scale_hysteresis_studio.html" target="_blank" rel="noreferrer">Today's main sample: Viewport Scale Hysteresis Studio</a></li>
+          
+            <li><a href="../outputs/2026-11-30_html_viewport_commit_order_lab.html" target="_blank" rel="noreferrer">Today's derivative sample: Viewport Commit Order Lab</a></li>
+          
+            <li><a href="https://www.w3.org/TR/webxr/#xrview" target="_blank" rel="noreferrer">W3C — WebXR Device API (XRView viewport scaling)</a></li>
+          
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/XRView/requestViewportScale" target="_blank" rel="noreferrer">MDN — XRView.requestViewportScale()</a></li>
+          
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API/Rendering" target="_blank" rel="noreferrer">MDN — Rendering and the WebXR frame animation callback</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-11-30_html_viewport_scale_hysteresis_studio.html" loading="lazy" title="Viewport Scale Hysteresis Studio"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

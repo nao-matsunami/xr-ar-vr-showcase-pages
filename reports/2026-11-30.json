@@ -1,0 +1,103 @@
+{
+  "date": "2026-11-30",
+  "headline": "WebXR の動的 viewport scale を品質ポリシーとフレーム内の確定順として触る",
+  "headlineEn": "Explore dynamic WebXR viewport scale as a quality policy and per-frame commit order",
+  "summary": "W3C WebXR Device API と MDN の一次・公式資料を参照し、UA の推奨 scale を段階的に受け取る本命試作と、requestViewportScale() と getViewport() の同一フレーム内の順序を確かめる派生試作を自作しました。",
+  "summaryEn": "Two original prototypes make viewport-scale hysteresis and same-frame commit order visible.",
+  "keyTopics": [
+    "WebXR の動的 viewport scale は再割当てをせず、XRView ごとにフレーム単位で render 領域を小さくできる仕組みである。",
+    "recommendedViewportScale は UA の性能判断を粗く渡す任意値で、null なら要求は安全に無視できる。",
+    "requestViewportScale() の値は、その frame の最初の getViewport() で適用・固定されるため、呼び出し順が描画の一部になる。",
+    "品質を揺らしすぎないため、少数の scale 段階と hysteresis を設け、視認性を守る floor を設計する。"
+  ],
+  "keyTopicsEn": [
+    "Dynamic viewport scaling changes a render region per view without reallocating.",
+    "The UA recommendation is optional and privacy-conscious guidance.",
+    "The first getViewport call commits the request for that frame.",
+    "Quantized hysteresis avoids distracting quality oscillation."
+  ],
+  "links": [
+    {
+      "label": "Today's main sample: Viewport Scale Hysteresis Studio",
+      "url": "../outputs/2026-11-30_html_viewport_scale_hysteresis_studio.html"
+    },
+    {
+      "label": "Today's derivative sample: Viewport Commit Order Lab",
+      "url": "../outputs/2026-11-30_html_viewport_commit_order_lab.html"
+    },
+    {
+      "label": "W3C — WebXR Device API (XRView viewport scaling)",
+      "url": "https://www.w3.org/TR/webxr/#xrview"
+    },
+    {
+      "label": "MDN — XRView.requestViewportScale()",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/XRView/requestViewportScale"
+    },
+    {
+      "label": "MDN — Rendering and the WebXR frame animation callback",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API/Rendering"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "W3C の WebXR Device API は、品質を単に『解像度を下げる』のではなく、XRView 単位の viewport を現在の frame に合わせて変える契約として定義しています。推奨値は UA が出せる時だけ出し、細かい GPU 利用状況を露出しないよう量子化も推奨されています。今回は外部デモをカード化せず、この契約の二つの誤解しやすい点を自作の操作面にしました。",
+      "bodyEn": "The specification frames quality as a per-view, per-frame contract rather than a generic resolution switch.",
+      "links": [
+        {
+          "label": "W3C WebXR Device API",
+          "url": "https://www.w3.org/TR/webxr/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命 Viewport Scale Hysteresis Studio は、重い／軽い frame と UA 推奨値の変化を操作し、0.95・0.80・0.65 の三段だけを二連続の根拠で移動します。派生 Viewport Commit Order Lab は、左右 view に対する request、最初の getViewport、確定後 request、次 frame を押せます。性能制御を裏方に隠さず、空間の密度が呼吸する演出として見せる出発点です。",
+      "bodyEn": "One prototype smooths a scale policy; the other makes the API ordering tactile."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "実装では各 XRFrame で pose.views を走査し、requestViewportScale が存在する時だけ 0 より大きく 1 以下の値を request します。その後の最初の baseLayer.getViewport(view) がその frame の適用点です。推奨値が null の時、view 数が左右二つとは限らない時、文字・手・近距離物体の可読性を守る最低品質を別途決める時を、同じ policy に含めます。",
+      "bodyEn": "Guard the API, request before the first getViewport, and avoid assuming a stereo view count."
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ",
+      "titleEn": "Sample data potential and combinations",
+      "body": "frame 時間、requested scale、UA 推奨、実 viewport、view index は、カメラ画像や空間座標を保存せずに品質を説明できる軽いログです。展示では scale 段階を音の粒度や投影の密度へ接続でき、業務 UI では端末差の理由として提示でき、AI 生成物は品質 floor を下回る時だけ更新を保留できます。",
+      "bodyEn": "Scale receipts can drive audiovisual density, operational explanation, and bounded generation."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "実機で recommendedViewportScale がどの頻度・段階で変わるか、projection layers と WebGL layer で品質ポリシーがどう異なるか、visible-blurred 時に調整を止めるべきかを観察します。W3C Device API の viewport・frame-rate 周辺、MDN の互換性表、Immersive Web の rendering samples も継続して見ます。",
+      "bodyEn": "Observe real-device recommendation cadence, layer differences, and visibility-aware policy."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命で『重い frame』を二回押して scale が一段だけ下がることを見てから、『UA 推奨を揺らす』を試してください。派生では request→getViewport→確定後 request→次 frame→getViewport の順に押し、0.55 が次 frame まで適用されないことを確かめます。",
+      "bodyEn": "Compare hysteresis with the request/getViewport ordering sequence."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "調査: W3C Device API と MDN rendering / requestViewportScale。設計: 品質変更を一段階の receipt にし、同一 frame の確定順を分離した。実装: Hysteresis Studio と Commit Order Lab。次: 実 XRSession の各 view・実 viewport と perceptual quality floor を接続します。",
+      "bodyEn": "Research became a policy simulator and an ordering lab; next is real-session evidence."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "空間体験の品質は最大画質を固守することではなく、揺れを予測可能な節度へ変えることでもあります。frame の都合を暗黙に押しつけず、いつ何が確定したかを短い証跡にすると、性能制約も演出や信頼の輪郭になります。",
+      "bodyEn": "Legible quality decisions can turn performance limits into trustworthy experience structure."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 outputs/2026-11-30_html_viewport_scale_hysteresis_studio.html を実装しました。何が動くか: 重い／軽い frame と UA 推奨を操作し、少数段階と hysteresis で viewport scale request が変わります。次に足すなら実 XRView の recommendedViewportScale・実測 frame 時間・可読性 floor を接続します。派生 outputs/2026-11-30_html_viewport_commit_order_lab.html も実装しました。何が動くか: requestViewportScale と最初の getViewport による確定、確定後の保留、次 frame を操作できます。次に足すなら実 WebGL viewport の寸法と可変 view 数を記録します。",
+      "bodyEn": "The main sample applies a bounded quality policy; the derivative stages the per-frame commit order."
+    }
+  ]
+}
