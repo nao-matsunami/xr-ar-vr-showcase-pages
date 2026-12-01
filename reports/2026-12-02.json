@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-02",
+  "headline": "WebXR の可変 view 数を、描画契約と secondary 予算として触る",
+  "headlineEn": "Explore variable WebXR view counts as a rendering contract and secondary-view budget",
+  "summary": "W3C WebXR Device API と Immersive Web の一次資料を参照し、2眼固定を避けて全 primary view を描く本命と、secondary view を主視界の予算を侵食させず扱う派生の自作ミニ試作を制作しました。",
+  "summaryEn": "Two original prototypes iterate all active views and gate secondary views behind a primary-first budget.",
+  "keyTopics": [
+    "WebXR の primary view は没入体験の成立に必要で、headworn AR/VR の stereo だけでなく handheld AR の mono や任意個の view になり得る。",
+    "secondary view は secondary-views feature が有効な時だけ現れ、コンテンツが描かなくても動作する補助的な view として定義される。",
+    "XRFrame の pose.views は個数と順番を決め打ちせず全件走査し、view ごとの viewport をその frame 内で一貫して使う。",
+    "secondary の録画・observer 表示を保つために primary の入力・可読性・描画を削るより、明示的に省略した receipt を残す方が体験を説明しやすい。"
+  ],
+  "keyTopicsEn": [
+    "Primary views may be mono, stereo, or another active count.",
+    "Secondary views are feature-gated optional outputs.",
+    "Iterate pose.views rather than assuming a fixed order or length.",
+    "A receipt can explain a secondary-view omission without degrading primary interaction."
+  ],
+  "links": [
+    {
+      "label": "Today's main sample: View Contract Console",
+      "url": "../outputs/2026-12-02_html_view_contract_console.html"
+    },
+    {
+      "label": "Today's derivative sample: Secondary View Budget Garden",
+      "url": "../outputs/2026-12-02_html_secondary_view_budget_garden.html"
+    },
+    {
+      "label": "W3C — WebXR Device API (primary and secondary views)",
+      "url": "https://www.w3.org/TR/webxr/"
+    },
+    {
+      "label": "Immersive Web — official WebXR samples",
+      "url": "https://github.com/immersive-web/webxr-samples"
+    },
+    {
+      "label": "MDN — Rendering and the WebXR frame animation callback",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API/Rendering"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "W3C WebXR Device API は primary view を、描画しなければ体験が成立しない view とし、secondary view を、描かなくても動作する補助 view と分けます。quad view や observer view のように view 数が2を超える状況を仕様が明記しているため、公式 samples を参照しつつ、外部デモを並べる代わりに『2 view 固定だと何を取りこぼすか』を見える自作操作面にしました。",
+      "bodyEn": "The specification distinguishes required primary views from optional secondary views, so the prototypes expose the cost of a fixed stereo assumption.",
+      "links": [
+        {
+          "label": "W3C WebXR Device API — Primary and Secondary Views",
+          "url": "https://www.w3.org/TR/webxr/#primary-and-secondary-views"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命 View Contract Console は mono / stereo / quad / observer を切り替え、全 view を走査する frame と、左右2枚しか描かない失敗を比較します。派生 Secondary View Budget Garden は左右 primary を花の中心として先に予約し、密な scene では observer を止めても主視界の確定操作を移さない演出です。複数視点を、画面枚数ではなく責務の違う花弁として扱います。",
+      "bodyEn": "The main sample contrasts iteration with a fixed-two bug; the derivative reserves primary views before an observer output."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "実装では requestSession の optionalFeatures に secondary-views を足しても、enabledFeatures を確認してから使います。XRFrame ごとに getViewerPose(referenceSpace) の views を for...of で回し、各 XRView に getViewport(view) を1回取得して描画します。getViewport 後の requestViewportScale は同 frame の viewport を変えないため、品質変更は次 frame の意思として扱います。secondary を省く判断はアプリの方針であり、UA の再投影結果を保証するものではありません。",
+      "bodyEn": "Feature-detect secondary views, iterate each frame's views, and treat viewport changes as next-frame intent."
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ",
+      "titleEn": "Sample data potential and combinations",
+      "body": "view 種別、描画可否、frame ごとの予算、observer 省略理由だけを receipt として保存すれば、カメラ映像や正確な視線を持たずにマルチ視点の品質判断を説明できます。展示の背面プロジェクタ、遠隔見守りの preview、AI が生成する字幕レイヤーと組み合わせる際にも、primary への影響を先に検査する小さな契約になります。",
+      "bodyEn": "Low-risk receipts about view class and budget can explain multi-view policy without recording imagery or gaze."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "実機で secondary-views がどの構成に露出するか、quad view の viewport 配列、observer を省いた時の compositor 挙動を観察します。W3C Device API の更新、Immersive Web samples の layers / spectator 周辺、MDN の互換性表も継続確認します。",
+      "bodyEn": "Watch hardware exposure of secondary views, quad viewports, and compositor behavior when a secondary view is omitted."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命で quad view を選んで「次の XRFrame を描画」を押し、4 view が走査されることを見た後、「2 view 固定の失敗を見る」を押してください。派生では secondary を有効にして「密な scene」へ替え、observer だけが省略され、primary の2 view と入力所有が残ることを確認します。",
+      "bodyEn": "Try quad iteration versus the fixed-two failure, then verify a dense scene omits only the optional observer."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "調査: W3C の primary / secondary view 契約と公式 samples。設計: view 数の仮定を排し、primary 優先の予算を置いた。実装: Contract Console と Budget Garden。次: 実 XRSession、view ごとの GPU timer、録画/共有の同意 UI を同じ receipt へ接続します。",
+      "bodyEn": "Research became a view-contract simulator and a budget policy; next is real-session timing and capture consent."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "XR の view は単にカメラが増える話ではなく、誰の体験を止めず、どの補助視点を遅らせられるかという責務の設計です。配列の個数を前提にしない小さなループが、端末の進化に追従する最も安価な表現基盤になります。",
+      "bodyEn": "A view is a responsibility, not merely another camera; an unconstrained loop is a durable foundation."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 outputs/2026-12-02_html_view_contract_console.html を実装しました。何が動くか: mono / stereo / quad / observer の active view を切り替え、全件走査と2 view固定の欠落を比較できます。次に足すなら実 XRFrame の pose.views と viewport を接続します。派生 outputs/2026-12-02_html_secondary_view_budget_garden.html も実装しました。何が動くか: scene 負荷と secondary feature の状態から observer の描画可否を決め、primary を保護する receipt を表示します。次に足すなら実機の GPU timer と録画同意を加えます。",
+      "bodyEn": "The main prototype tests view iteration; the derivative makes an observer budget explicit."
+    }
+  ]
+}
