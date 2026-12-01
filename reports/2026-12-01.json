@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-01",
+  "headline": "WebXR のフレームレートと foveation を、体験の合意と可読性保護として触る",
+  "headlineEn": "Explore WebXR frame rate and foveation as consent and readability policies",
+  "summary": "W3C WebXR Device API と MDN の公式資料を参照し、目標フレームレートの明示更新を試す本命と、周辺品質を下げる前に注視域の可読性を守る派生の自作ミニ試作を制作しました。",
+  "summaryEn": "Two original prototypes stage intentional target-frame-rate updates and readability-bounded foveation.",
+  "keyTopics": [
+    "WebXR の nominal・effective・target frame rate は別の概念で、負荷観測だけから現在の表示率を断定できない。",
+    "updateTargetFrameRate() は対応候補値への非同期のヒントであり、体験モードや利用者の意思と分けて設計する。",
+    "fixedFoveation は compositor が任意に解釈する 0〜1 の制御で、変更は次の XRFrame から有効になる。",
+    "周辺品質を下げる時も、文字・確定操作・近接物の読める領域を先に保護すると性能制御が体験を壊しにくい。"
+  ],
+  "keyTopicsEn": [
+    "Nominal, effective, and target frame rates have distinct meanings.",
+    "Target-rate updates are asynchronous hints, not a load-triggered command.",
+    "Fixed foveation is optional compositor control applied on the next frame.",
+    "Readability should constrain peripheral-quality savings."
+  ],
+  "links": [
+    {
+      "label": "Today's main sample: Frame Rate Consent Console",
+      "url": "../outputs/2026-12-01_html_frame_rate_consent_console.html"
+    },
+    {
+      "label": "Today's derivative sample: Foveation Readability Garden",
+      "url": "../outputs/2026-12-01_html_foveation_readability_garden.html"
+    },
+    {
+      "label": "W3C — WebXR Device API (frame rates and foveation)",
+      "url": "https://www.w3.org/TR/webxr/"
+    },
+    {
+      "label": "MDN — XRSession",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/XRSession"
+    },
+    {
+      "label": "MDN — WebXR rendering",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API/Rendering"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "WebXR Device API は frame rate を nominal（UA が目指す値）、effective（実際に処理できた callback の率）、target（アプリの希望）として分けます。さらに fixedFoveation は、端末ごとの compositor が周辺解像度を調整するための任意機能です。どちらも単純な性能スライダーではないため、外部デモを並べず『いつ、何を根拠に変更したか』を触れる自作操作面にしました。",
+      "bodyEn": "The API separates nominal, effective, and target rates; foveation is also an optional compositor-level control.",
+      "links": [
+        {
+          "label": "W3C WebXR Device API",
+          "url": "https://www.w3.org/TR/webxr/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命 Frame Rate Consent Console は 72 / 90 / 120 Hz の提案を出し、明示承認後だけ次 frame の目標へ反映します。派生 Foveation Readability Garden は背景閲覧・細部閲覧・確定操作で許容値を変え、GPU 負荷が高くても確認対象の周囲は荒らしすぎません。品質変更を、空間の呼吸と注意の演出へ転用する出発点です。",
+      "bodyEn": "The main sample makes a rate update deliberate; the derivative keeps a readable focus zone before saving peripheral work."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "実装では supportedFrameRates が null なら目標更新 UI を隠し、値が候補配列にある時だけ updateTargetFrameRate(rate) を呼びます。frameRate と frameratechange は session 側で観察します。XRWebGLLayer.fixedFoveation は null を許容し、0〜1 に clamp して次の XRFrame から効く前提で UI を一 frame 遅らせます。predictedDisplayTime を『残り計算時間』と誤認しない点も重要です。",
+      "bodyEn": "Feature-detect both controls, submit supported rates only, and treat foveation as next-frame optional state."
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ",
+      "titleEn": "Sample data potential and combinations",
+      "body": "rate proposal、承認時刻、frame callback 間隔、foveation 要求、活動モードだけなら、カメラ映像や正確な視線を保存せずに品質判断を説明できます。展示では音の密度や投影粒度に接続でき、業務 XR では『なぜ精密表示を保留したか』の receipt になり、AI 生成の更新頻度も可読性 floor で抑えられます。",
+      "bodyEn": "Low-risk quality receipts can explain adaptation without retaining camera or precise-gaze data."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "実機で supportedFrameRates と frameratechange がどう露出するか、fixedFoveation が null の端末を含めてどう振る舞うか、visibilityState が visible-blurred の時に変更提案を出すべきかを観察します。W3C Device API の新しい CRD と MDN の互換性表、Immersive Web の実装状況を継続して確認します。",
+      "bodyEn": "Observe real hardware support, null behavior, and visibility-aware quality choices."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命で『負荷を揺らす』を押しても rate が自動変更されないことを確認し、72 Hz を提案してから『明示承認』を押してください。派生では『確定操作』にして GPU 負荷を揺らし、foveation request が 0.28 を超えないことを見ます。",
+      "bodyEn": "First compare a load sample with an explicit rate confirmation, then stress the readability cap."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "調査: W3C の frame-rate / foveation 契約と MDN rendering。設計: 性能値を自動決定にせず、提案・同意・反映を分け、周辺節約に可読性上限を付けた。実装: Consent Console と Readability Garden。次: 実 XRSession、visibility、実測フレーム時間を同じ receipt に接続します。",
+      "bodyEn": "Research became two policy simulators; next is real-session evidence and visibility handling."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "XR の最適化は最も低い品質を許すことではなく、何を守ったまま節約するかを明快にする仕事です。更新の根拠と適用時点を短く見せると、性能制約は不安定さではなく、利用者が予測できる振る舞いになります。",
+      "bodyEn": "Optimization becomes more trustworthy when it states what remains protected and when a change applies."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 outputs/2026-12-01_html_frame_rate_consent_console.html を実装しました。何が動くか: 72 / 90 / 120 Hz の提案、明示承認、次 frame への target 更新、負荷値と更新の分離を操作できます。次に足すなら実 XRSession の supportedFrameRates と frameratechange を接続します。派生 outputs/2026-12-01_html_foveation_readability_garden.html も実装しました。何が動くか: 活動モードと負荷に応じて fixed foveation を次 frame に要求し、確定操作では可読性上限を守ります。次に足すなら実 layer の null 対応と文字角度・距離の評価を加えます。",
+      "bodyEn": "The main prototype stages consented target rates; the derivative bounds foveation by focus readability."
+    }
+  ]
+}
