@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-03",
+  "headline": "WebXR Layers を、更新頻度と合成責務の小さな契約として触る",
+  "headlineEn": "Explore WebXR Layers as small contracts for composition and redraw frequency",
+  "summary": "W3C WebXR Layers API の一次仕様と公式 samples を参照し、world と静的 UI の合成順・feature 交渉・再描画の鮮度を見える形にした自作ミニ試作2本を制作しました。外部デモを並べず、今日の公開カードはどちらもワークスペース内の自作サンプルです。",
+  "summaryEn": "Two original prototypes make layer negotiation, stack composition, and redraw freshness explicit without relying on external demos.",
+  "keyTopics": [
+    "WebXR Layers API では projection 以外の layer を使うには session で layers feature を要求し、実際の有効化を確認してから作成する。",
+    "通常の layers 配列は source-over の配列順で合成される。深度で並べたい場合は depth-sorted-layers という別 feature を要求する。",
+    "composition layer は app の再描画頻度と compositor の提示を分離できるため、静的な地図やテキストを常に world buffer へ焼き込む必要がない。",
+    "低予算時は古い optional layer を新しいように見せず、何を再描画し何を保留したかを receipt に残すと品質判断を説明しやすい。"
+  ],
+  "keyTopicsEn": [
+    "Non-projection layers are feature-gated.",
+    "Layer order is source-over unless depth sorting is separately enabled.",
+    "Layers separate app redraw cadence from compositor presentation.",
+    "Deferred optional redraws should remain visibly stale and explainable."
+  ],
+  "links": [
+    {
+      "label": "Today's main sample: Layer Stack Contract Lab",
+      "url": "../outputs/2026-12-03_html_layer_stack_contract_lab.html"
+    },
+    {
+      "label": "Today's derivative sample: Layer Redraw Priority Composer",
+      "url": "../outputs/2026-12-03_html_layer_redraw_priority_composer.html"
+    },
+    {
+      "label": "W3C — WebXR Layers API Level 1",
+      "url": "https://www.w3.org/TR/webxrlayers-1/"
+    },
+    {
+      "label": "MDN — XRWebGLBinding.createProjectionLayer()",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/XRWebGLBinding/createProjectionLayer"
+    },
+    {
+      "label": "Immersive Web — official WebXR samples",
+      "url": "https://github.com/immersive-web/webxr-samples"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "W3C の WebXR Layers API は、projection layer 以外を使う際の feature 交渉、複数 layer の compositor 合成、個別 layer の解像度と更新頻度を定義します。公式 samples の layers 周辺を参考にしながら、外部ページをカードとして転載する代わりに、今日は『UI を layer に分ける前に何を確認するか』を触れる自作操作面にしました。特に、layers 配列の順序と深度順は同じではないという点が、見た目の小さな差以上に設計を変えます。",
+      "bodyEn": "The Layers API separates feature negotiation, stack order, and redraw cadence; the original sample exposes these choices directly.",
+      "links": [
+        {
+          "label": "W3C — WebXR Layers API: initialization and depth sorting",
+          "url": "https://www.w3.org/TR/webxrlayers-1/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命 Layer Stack Contract Lab は projection / quad UI / alert を積み、layers feature がない時には projection へ戻る契約を表示します。派生 Redraw Priority Composer は世界、字幕、地図の更新要求を作り、限られた予算では可読性に直結する字幕を先に再描画します。丸い layer を重ねることで、描画順を単なるレンダリング詳細でなく、情報の責任順として見せます。",
+      "bodyEn": "The main prototype exposes feature-gated stack construction; the derivative gives captions priority over an optional map."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "実装では requestSession の optionalFeatures に layers を加え、enabledFeatures で実際の成立を確認してから XRWebGLBinding を作ります。projection layer は常に利用可能ですが、quad / cylinder / equirect などを使う場合は layers feature が必要です。xrSession.updateRenderState({layers:[...]}) の配列は原則 source-over 順で、深度で並べるなら depth-sorted-layers を別途交渉します。layer の texture や XRSubImage は frame ごとに取得し、更新しなかった layer はアプリ側でも stale と区別して扱います。",
+      "bodyEn": "Check enabled features, update the render-state layer array, and keep deferred content distinguishable from fresh submissions."
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ",
+      "titleEn": "Sample data potential and combinations",
+      "body": "保存するのは画面映像そのものではなく、feature grant、layer 種別、content version、再描画した frame、保留理由という低リスクな receipt で十分です。空間内の説明パネル、字幕、遠隔支援の preview を組み合わせる際に、どの情報が新鮮かを説明できます。実際のカメラ・音声・視線を含む層は、別に同意と保存範囲を明示してから接続します。",
+      "bodyEn": "Small receipts about grants, versions, and deferrals explain freshness without storing imagery or gaze."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "WebXR Layers API の実装状況、depth-sorted-layers と needsRedraw の露出、WebGL と WebGPU binding の差、公式 samples の layer 更新を追います。実機では HMD の native refresh に対する静的 UI の読みやすさ、quad/cylinder layer の視距離、feature 非対応時の projection fallback を観察します。",
+      "bodyEn": "Watch layer support, redraw hooks, binding differences, and practical legibility on devices."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命で「layers feature を交渉」して world + panel を選び、panel を再描画しないまま次 frame を押してください。world は進んでも panel の version が新鮮とは扱われないことを確認できます。派生では字幕と地図を両方変更し、「逼迫」で次 frame に合成すると、字幕だけが先に更新されることを試してください。",
+      "bodyEn": "Negotiate layers, leave a panel unredrawn, then test caption-first redraw under a tight budget."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "調査: Layers API、MDN の XRWebGLBinding、公式 samples。設計: feature、合成順、更新鮮度を3つの契約に分離。実装: Stack Contract Lab と Redraw Priority Composer。次: 実 XRWebGLBinding、実 texture / subimage、layer ごとの GPU 計測と同意 UI を同じ receipt に接続します。",
+      "bodyEn": "Research became separate feature, composition, and freshness contracts; next is real bindings and timing."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "XR の layer は単に HUD をきれいにする API ではなく、『何を毎 frame 必ず更新し、何を compositor に任せ、古い情報をどう示すか』を分ける道具です。更新頻度を隠すほど体験は滑らかに見えても、案内や確定の表示では信頼を失いやすいので、freshness を小さな UI 契約にする価値があります。",
+      "bodyEn": "Layers are also a trust boundary: visual smoothness must not disguise stale guidance."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 outputs/2026-12-03_html_layer_stack_contract_lab.html を実装しました。何が動くか: layers feature、projection / stacked / depth mode、panel の再描画を切り替え、合成と鮮度の receipt を確認できます。次に足すなら実 XRWebGLBinding と enabledFeatures を接続します。派生 outputs/2026-12-03_html_layer_redraw_priority_composer.html も実装しました。何が動くか: 地図と字幕の dirty 状態を作り、負荷別の予算で字幕→地図の順に再描画します。次に足すなら実 needsRedraw と文字レイヤー解像度を加えます。",
+      "bodyEn": "The main sample tests layer stack contracts; the derivative tests a visible redraw priority policy."
+    }
+  ]
+}

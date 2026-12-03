@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebXR Layers を、更新頻度と合成責務の小さな契約として触る | 2026-12-03</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .topic-list {
+      display: grid;
+      gap: 12px;
+      padding-left: 22px;
+      margin: 12px 0 0;
+    }
+
+    .topic-list li span {
+      display: block;
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GD2PHJX65F"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GD2PHJX65F');</script></head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.03</p>
+      <h1>WebXR Layers を、更新頻度と合成責務の小さな契約として触る</h1>
+      <p class="hero-subtitle">Explore WebXR Layers as small contracts for composition and redraw frequency</p>
+      <p>W3C WebXR Layers API の一次仕様と公式 samples を参照し、world と静的 UI の合成順・feature 交渉・再描画の鮮度を見える形にした自作ミニ試作2本を制作しました。外部デモを並べず、今日の公開カードはどちらもワークスペース内の自作サンプルです。</p>
+      <p class="en-copy">Two original prototypes make layer negotiation, stack composition, and redraw freshness explicit without relying on external demos.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-03_html_layer_stack_contract_lab.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-02.html">← 2026.12.02</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Layer Stack Contract Lab</h3>
+              <p>WebXR Layers を「描画順」と「必要な更新」の別々の契約として扱う自作の最小試作です。UI を世界描画に焼き込む場合と、静的な合成 layer として残す場合を比べます。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-03_html_layer_stack_contract_lab.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Layer Redraw Priority Composer</h3>
+              <p>本命の layer stack から派生した、限られた更新予算で「世界」「地図」「字幕」のどれを layer として再描画するかを明示する試作です。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-03_html_layer_redraw_priority_composer.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+      <section class="detail-block">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+        <ol class="topic-list">
+          
+            <li>
+              <span>WebXR Layers API では projection 以外の layer を使うには session で layers feature を要求し、実際の有効化を確認してから作成する。</span>
+              <span class="en-copy">Non-projection layers are feature-gated.</span>
+            </li>
+          
+            <li>
+              <span>通常の layers 配列は source-over の配列順で合成される。深度で並べたい場合は depth-sorted-layers という別 feature を要求する。</span>
+              <span class="en-copy">Layer order is source-over unless depth sorting is separately enabled.</span>
+            </li>
+          
+            <li>
+              <span>composition layer は app の再描画頻度と compositor の提示を分離できるため、静的な地図やテキストを常に world buffer へ焼き込む必要がない。</span>
+              <span class="en-copy">Layers separate app redraw cadence from compositor presentation.</span>
+            </li>
+          
+            <li>
+              <span>低予算時は古い optional layer を新しいように見せず、何を再描画し何を保留したかを receipt に残すと品質判断を説明しやすい。</span>
+              <span class="en-copy">Deferred optional redraws should remain visibly stale and explainable.</span>
+            </li>
+          
+        </ol>
+      </section>
+  
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>W3C の WebXR Layers API は、projection layer 以外を使う際の feature 交渉、複数 layer の compositor 合成、個別 layer の解像度と更新頻度を定義します。公式 samples の layers 周辺を参考にしながら、外部ページをカードとして転載する代わりに、今日は『UI を layer に分ける前に何を確認するか』を触れる自作操作面にしました。特に、layers 配列の順序と深度順は同じではないという点が、見た目の小さな差以上に設計を変えます。</p>
+          <p class="en-copy">The Layers API separates feature negotiation, stack order, and redraw cadence; the original sample exposes these choices directly.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://www.w3.org/TR/webxrlayers-1/" target="_blank" rel="noreferrer">W3C — WebXR Layers API: initialization and depth sorting</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction idea</span></span></h2>
+          <p>本命 Layer Stack Contract Lab は projection / quad UI / alert を積み、layers feature がない時には projection へ戻る契約を表示します。派生 Redraw Priority Composer は世界、字幕、地図の更新要求を作り、限られた予算では可読性に直結する字幕を先に再描画します。丸い layer を重ねることで、描画順を単なるレンダリング詳細でなく、情報の責任順として見せます。</p>
+          <p class="en-copy">The main prototype exposes feature-gated stack construction; the derivative gives captions priority over an optional map.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production note</span></span></h2>
+          <p>実装では requestSession の optionalFeatures に layers を加え、enabledFeatures で実際の成立を確認してから XRWebGLBinding を作ります。projection layer は常に利用可能ですが、quad / cylinder / equirect などを使う場合は layers feature が必要です。xrSession.updateRenderState({layers:[...]}) の配列は原則 source-over 順で、深度で並べるなら depth-sorted-layers を別途交渉します。layer の texture や XRSubImage は frame ごとに取得し、更新しなかった layer はアプリ側でも stale と区別して扱います。</p>
+          <p class="en-copy">Check enabled features, update the render-state layer array, and keep deferred content distinguishable from fresh submissions.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ</span><span class="heading-pair-secondary">Sample data potential and combinations</span></span></h2>
+          <p>保存するのは画面映像そのものではなく、feature grant、layer 種別、content version、再描画した frame、保留理由という低リスクな receipt で十分です。空間内の説明パネル、字幕、遠隔支援の preview を組み合わせる際に、どの情報が新鮮かを説明できます。実際のカメラ・音声・視線を含む層は、別に同意と保存範囲を明示してから接続します。</p>
+          <p class="en-copy">Small receipts about grants, versions, and deferrals explain freshness without storing imagery or gaze.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>WebXR Layers API の実装状況、depth-sorted-layers と needsRedraw の露出、WebGL と WebGPU binding の差、公式 samples の layer 更新を追います。実機では HMD の native refresh に対する静的 UI の読みやすさ、quad/cylinder layer の視距離、feature 非対応時の projection fallback を観察します。</p>
+          <p class="en-copy">Watch layer support, redraw hooks, binding differences, and practical legibility on devices.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>本命で「layers feature を交渉」して world + panel を選び、panel を再描画しないまま次 frame を押してください。world は進んでも panel の version が新鮮とは扱われないことを確認できます。派生では字幕と地図を両方変更し、「逼迫」で次 frame に合成すると、字幕だけが先に更新されることを試してください。</p>
+          <p class="en-copy">Negotiate layers, leave a panel unredrawn, then test caption-first redraw under a tight budget.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>調査: Layers API、MDN の XRWebGLBinding、公式 samples。設計: feature、合成順、更新鮮度を3つの契約に分離。実装: Stack Contract Lab と Redraw Priority Composer。次: 実 XRWebGLBinding、実 texture / subimage、layer ごとの GPU 計測と同意 UI を同じ receipt に接続します。</p>
+          <p class="en-copy">Research became separate feature, composition, and freshness contracts; next is real bindings and timing.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>XR の layer は単に HUD をきれいにする API ではなく、『何を毎 frame 必ず更新し、何を compositor に任せ、古い情報をどう示すか』を分ける道具です。更新頻度を隠すほど体験は滑らかに見えても、案内や確定の表示では信頼を失いやすいので、freshness を小さな UI 契約にする価値があります。</p>
+          <p class="en-copy">Layers are also a trust boundary: visual smoothness must not disguise stale guidance.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidate</span></span></h2>
+          <p>本命 outputs/2026-12-03_html_layer_stack_contract_lab.html を実装しました。何が動くか: layers feature、projection / stacked / depth mode、panel の再描画を切り替え、合成と鮮度の receipt を確認できます。次に足すなら実 XRWebGLBinding と enabledFeatures を接続します。派生 outputs/2026-12-03_html_layer_redraw_priority_composer.html も実装しました。何が動くか: 地図と字幕の dirty 状態を作り、負荷別の予算で字幕→地図の順に再描画します。次に足すなら実 needsRedraw と文字レイヤー解像度を加えます。</p>
+          <p class="en-copy">The main sample tests layer stack contracts; the derivative tests a visible redraw priority policy.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="../outputs/2026-12-03_html_layer_stack_contract_lab.html" target="_blank" rel="noreferrer">Today's main sample: Layer Stack Contract Lab</a></li>
+          
+            <li><a href="../outputs/2026-12-03_html_layer_redraw_priority_composer.html" target="_blank" rel="noreferrer">Today's derivative sample: Layer Redraw Priority Composer</a></li>
+          
+            <li><a href="https://www.w3.org/TR/webxrlayers-1/" target="_blank" rel="noreferrer">W3C — WebXR Layers API Level 1</a></li>
+          
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/XRWebGLBinding/createProjectionLayer" target="_blank" rel="noreferrer">MDN — XRWebGLBinding.createProjectionLayer()</a></li>
+          
+            <li><a href="https://github.com/immersive-web/webxr-samples" target="_blank" rel="noreferrer">Immersive Web — official WebXR samples</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-03_html_layer_stack_contract_lab.html" loading="lazy" title="Layer Stack Contract Lab"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>
