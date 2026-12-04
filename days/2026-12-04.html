@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebXR の環境光推定を、鮮度と予算が見える小さな契約にする | 2026-12-04</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .topic-list {
+      display: grid;
+      gap: 12px;
+      padding-left: 22px;
+      margin: 12px 0 0;
+    }
+
+    .topic-list li span {
+      display: block;
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GD2PHJX65F"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GD2PHJX65F');</script></head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.04</p>
+      <h1>WebXR の環境光推定を、鮮度と予算が見える小さな契約にする</h1>
+      <p class="hero-subtitle">Make WebXR lighting estimation a small, visible contract for freshness and budget</p>
+      <p>W3C の WebXR Lighting Estimation API と一次 explainer を参照し、feature 交渉・フレームごとの光推定・反射の品質低下を操作できる自作ミニ試作2本を制作しました。公開カードの中心は外部デモではなく、どちらもこのワークスペース内の自作サンプルです。</p>
+      <p class="en-copy">Two original prototypes make lighting-estimation grants, per-frame freshness, and reflection-budget fallback visible.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-04_html_light_probe_receipt_garden.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-03.html">← 2026.12.03</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Light Probe Receipt Garden</h3>
+              <p>WebXR の環境光推定を「使えたら即真実」ではなく、feature grant・そのフレームの estimate・安全な fallback を分けて扱う自作の最小試作です。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-04_html_light_probe_receipt_garden.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Reflection Budget Prism</h3>
+              <p>本命の発展案を短時間で検証する派生試作です。反射 cubemap を毎フレームの必須品質にせず、利用可否・読みやすさ・GPU 予算に応じて reflection を段階的に抑えます。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-04_html_reflection_budget_prism.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+      <section class="detail-block">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+        <ol class="topic-list">
+          
+            <li>
+              <span>WebXR Lighting Estimation API は light-estimation feature を session で要求し、AR session の開始後に XRLightProbe を要求する。</span>
+              <span class="en-copy">Lighting estimation is feature-gated and requested after AR starts.</span>
+            </li>
+          
+            <li>
+              <span>XRLightEstimate は特定の XRFrame に対応する推定値であり、前の frame の値を新しい環境情報として扱わない。</span>
+              <span class="en-copy">An estimate belongs to its XRFrame.</span>
+            </li>
+          
+            <li>
+              <span>推定は global な近傍環境の近似で、primary light、spherical harmonics、利用可能なら reflection cubemap を用途別に使い分ける。</span>
+              <span class="en-copy">Primary light, harmonics, and reflection maps have different costs.</span>
+            </li>
+          
+            <li>
+              <span>光の情報は周囲環境に由来するため、未対応・取得不可・保存範囲を UI で区別し、勝手な補完をしない。</span>
+              <span class="en-copy">Unavailable environment data should not be silently inferred.</span>
+            </li>
+          
+        </ol>
+      </section>
+  
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>W3C の Lighting Estimation は AR 内の仮想物を周囲光へ寄せるための API で、primary light と環境反射の両方を扱えます。一方で一次 explainer は、取得が遅れる・失敗する場合や、単一の global probe であることも明記します。今日は外部の見栄えのよい AR デモを並べず、値が来なかった場合も含めた扱いを自作の操作面にしました。</p>
+          <p class="en-copy">The API offers useful lighting inputs but a single global probe can be delayed or unavailable; the original prototype makes that boundary explicit.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://www.w3.org/TR/webxr-lighting-estimation-1/" target="_blank" rel="noreferrer">W3C — WebXR Lighting Estimation API Level 1</a></li>
+          
+            <li><a href="https://github.com/immersive-web/lighting-estimation/blob/main/lighting-estimation-explainer.md" target="_blank" rel="noreferrer">Immersive Web explainer</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction idea</span></span></h2>
+          <p>本命 Light Probe Receipt Garden は夕方・曇天・推定なしを切り替え、feature grant が成立し、その frame に estimate がある時だけ仮想オブジェクトの明るさと影を変えます。派生 Reflection Budget Prism は、反射を常時必須にせず、GPU 予算が逼迫すると cubemap→ぼかし→primary light の順に落とします。どちらも「光が自然」より先に、何を根拠に描いたかを触って確認できます。</p>
+          <p class="en-copy">The main sample gates shading by a fresh estimate; the derivative degrades reflection through visible budget routes.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production note</span></span></h2>
+          <p>実装では optionalFeatures に light-estimation を加え、session.requestLightProbe() の成功後、各 XRFrame で frame.getLightEstimate(probe) を読みます。primaryLightDirection / primaryLightIntensity は影、sphericalHarmonicsCoefficients は拡散環境光、XRWebGLBinding.getReflectionCubeMap() は画像ベース反射に使えます。いずれも未提供・対応差を前提にし、neutral light の authored fallback を用意します。</p>
+          <p class="en-copy">Request the feature and probe, read estimates per frame, and keep an authored neutral-light fallback.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ</span><span class="heading-pair-secondary">Sample data potential and combinations</span></span></h2>
+          <p>保存対象はカメラ画像ではなく、feature grant、probe の有無、frame 番号、quality route、fallback 理由という receipt に限定できます。展示なら会場の音・映像・物体スキャンと組み合わせ、環境反応と録画範囲を別々に説明できます。AI や分析へ渡す場合も、照度の生値を長期識別子にせず、ユーザーの同意と用途ごとの保持期間を先に設計します。</p>
+          <p class="en-copy">Keep compact capability receipts separate from imagery; add consent before combining environment signals with media or AI.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>Lighting Estimation の実装状況、reflection format と cube map の実機コスト、depth / anchors と同時利用した時の品質優先度、WebGL と WebGPU binding の接点を追います。実機では暗所と急な照明変化で推定値の安定性、reflection 低下時の読みやすさ、fallback の理解しやすさを確認します。</p>
+          <p class="en-copy">Watch support, cube-map cost, cross-feature priority, and stability during lighting transitions.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>本命で light-estimation を交渉して「夕方」から「推定なし」へ切り替え、次の frame を押してください。推定なしでは前の夕方の光が残らず neutral fallback へ戻ることを確認できます。派生では probe を有効にして「危険」を選び、反射だけが落ちても輪郭が残ることを試してください。</p>
+          <p class="en-copy">Remove an estimate mid-flow, then confirm the main sample drops stale lighting; test critical-budget reflection fallback in the derivative.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>調査: W3C specification、Immersive Web explainer、MDN。設計: grant、freshness、quality を分離。実装: Light Probe Receipt Garden と Reflection Budget Prism。次: 実 XRSession / XRLightProbe、shader の harmonics、GPU timing、光環境データの同意画面を同じ receipt に接続します。</p>
+          <p class="en-copy">Research became separate grant, freshness, and quality contracts; next is real probes, shaders, timing, and consent.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>環境光推定は AR のリアリティを上げるための入力ですが、正しく使うと『現実を測れた』という主張ではなく『この frame ではこの近似を採用した』という描画上の契約になります。見た目の連続性だけを優先して古い推定を隠すと、空間理解の誤解を招くため、fallback を体験の一部にする価値があります。</p>
+          <p class="en-copy">Lighting estimation is a rendering approximation, not a claim of perfect environmental truth; visible fallback protects that boundary.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidate</span></span></h2>
+          <p>本命 outputs/2026-12-04_html_light_probe_receipt_garden.html を実装しました。何が動くか: light-estimation の交渉、夕方・曇天・推定なし、frame ごとの fresh estimate / neutral fallback を切り替えます。次に足すなら実 XRLightProbe と spherical harmonics shader を接続します。派生 outputs/2026-12-04_html_reflection_budget_prism.html も実装しました。何が動くか: reflection probe と GPU 予算を切り替え、cubemap→ぼかし→primary light の品質経路を表示します。次に足すなら実 reflection cubemap と GPU timing を加えます。</p>
+          <p class="en-copy">The main sample verifies a per-frame light receipt; the derivative verifies explicit reflection-budget degradation.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="../outputs/2026-12-04_html_light_probe_receipt_garden.html" target="_blank" rel="noreferrer">Today's main sample: Light Probe Receipt Garden</a></li>
+          
+            <li><a href="../outputs/2026-12-04_html_reflection_budget_prism.html" target="_blank" rel="noreferrer">Today's derivative sample: Reflection Budget Prism</a></li>
+          
+            <li><a href="https://www.w3.org/TR/webxr-lighting-estimation-1/" target="_blank" rel="noreferrer">W3C — WebXR Lighting Estimation API Level 1</a></li>
+          
+            <li><a href="https://github.com/immersive-web/lighting-estimation/blob/main/lighting-estimation-explainer.md" target="_blank" rel="noreferrer">Immersive Web — Lighting Estimation explainer</a></li>
+          
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/XRLightEstimate" target="_blank" rel="noreferrer">MDN — XRLightEstimate</a></li>
+          
+            <li><a href="https://github.com/immersive-web/webxr-samples" target="_blank" rel="noreferrer">Immersive Web — official WebXR samples</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-04_html_light_probe_receipt_garden.html" loading="lazy" title="Light Probe Receipt Garden"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

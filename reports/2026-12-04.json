@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-04",
+  "headline": "WebXR の環境光推定を、鮮度と予算が見える小さな契約にする",
+  "headlineEn": "Make WebXR lighting estimation a small, visible contract for freshness and budget",
+  "summary": "W3C の WebXR Lighting Estimation API と一次 explainer を参照し、feature 交渉・フレームごとの光推定・反射の品質低下を操作できる自作ミニ試作2本を制作しました。公開カードの中心は外部デモではなく、どちらもこのワークスペース内の自作サンプルです。",
+  "summaryEn": "Two original prototypes make lighting-estimation grants, per-frame freshness, and reflection-budget fallback visible.",
+  "keyTopics": [
+    "WebXR Lighting Estimation API は light-estimation feature を session で要求し、AR session の開始後に XRLightProbe を要求する。",
+    "XRLightEstimate は特定の XRFrame に対応する推定値であり、前の frame の値を新しい環境情報として扱わない。",
+    "推定は global な近傍環境の近似で、primary light、spherical harmonics、利用可能なら reflection cubemap を用途別に使い分ける。",
+    "光の情報は周囲環境に由来するため、未対応・取得不可・保存範囲を UI で区別し、勝手な補完をしない。"
+  ],
+  "keyTopicsEn": [
+    "Lighting estimation is feature-gated and requested after AR starts.",
+    "An estimate belongs to its XRFrame.",
+    "Primary light, harmonics, and reflection maps have different costs.",
+    "Unavailable environment data should not be silently inferred."
+  ],
+  "links": [
+    {
+      "label": "Today's main sample: Light Probe Receipt Garden",
+      "url": "../outputs/2026-12-04_html_light_probe_receipt_garden.html"
+    },
+    {
+      "label": "Today's derivative sample: Reflection Budget Prism",
+      "url": "../outputs/2026-12-04_html_reflection_budget_prism.html"
+    },
+    {
+      "label": "W3C — WebXR Lighting Estimation API Level 1",
+      "url": "https://www.w3.org/TR/webxr-lighting-estimation-1/"
+    },
+    {
+      "label": "Immersive Web — Lighting Estimation explainer",
+      "url": "https://github.com/immersive-web/lighting-estimation/blob/main/lighting-estimation-explainer.md"
+    },
+    {
+      "label": "MDN — XRLightEstimate",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/XRLightEstimate"
+    },
+    {
+      "label": "Immersive Web — official WebXR samples",
+      "url": "https://github.com/immersive-web/webxr-samples"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "W3C の Lighting Estimation は AR 内の仮想物を周囲光へ寄せるための API で、primary light と環境反射の両方を扱えます。一方で一次 explainer は、取得が遅れる・失敗する場合や、単一の global probe であることも明記します。今日は外部の見栄えのよい AR デモを並べず、値が来なかった場合も含めた扱いを自作の操作面にしました。",
+      "bodyEn": "The API offers useful lighting inputs but a single global probe can be delayed or unavailable; the original prototype makes that boundary explicit.",
+      "links": [
+        {
+          "label": "W3C — WebXR Lighting Estimation API Level 1",
+          "url": "https://www.w3.org/TR/webxr-lighting-estimation-1/"
+        },
+        {
+          "label": "Immersive Web explainer",
+          "url": "https://github.com/immersive-web/lighting-estimation/blob/main/lighting-estimation-explainer.md"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命 Light Probe Receipt Garden は夕方・曇天・推定なしを切り替え、feature grant が成立し、その frame に estimate がある時だけ仮想オブジェクトの明るさと影を変えます。派生 Reflection Budget Prism は、反射を常時必須にせず、GPU 予算が逼迫すると cubemap→ぼかし→primary light の順に落とします。どちらも「光が自然」より先に、何を根拠に描いたかを触って確認できます。",
+      "bodyEn": "The main sample gates shading by a fresh estimate; the derivative degrades reflection through visible budget routes."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "実装では optionalFeatures に light-estimation を加え、session.requestLightProbe() の成功後、各 XRFrame で frame.getLightEstimate(probe) を読みます。primaryLightDirection / primaryLightIntensity は影、sphericalHarmonicsCoefficients は拡散環境光、XRWebGLBinding.getReflectionCubeMap() は画像ベース反射に使えます。いずれも未提供・対応差を前提にし、neutral light の authored fallback を用意します。",
+      "bodyEn": "Request the feature and probe, read estimates per frame, and keep an authored neutral-light fallback."
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ",
+      "titleEn": "Sample data potential and combinations",
+      "body": "保存対象はカメラ画像ではなく、feature grant、probe の有無、frame 番号、quality route、fallback 理由という receipt に限定できます。展示なら会場の音・映像・物体スキャンと組み合わせ、環境反応と録画範囲を別々に説明できます。AI や分析へ渡す場合も、照度の生値を長期識別子にせず、ユーザーの同意と用途ごとの保持期間を先に設計します。",
+      "bodyEn": "Keep compact capability receipts separate from imagery; add consent before combining environment signals with media or AI."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "Lighting Estimation の実装状況、reflection format と cube map の実機コスト、depth / anchors と同時利用した時の品質優先度、WebGL と WebGPU binding の接点を追います。実機では暗所と急な照明変化で推定値の安定性、reflection 低下時の読みやすさ、fallback の理解しやすさを確認します。",
+      "bodyEn": "Watch support, cube-map cost, cross-feature priority, and stability during lighting transitions."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命で light-estimation を交渉して「夕方」から「推定なし」へ切り替え、次の frame を押してください。推定なしでは前の夕方の光が残らず neutral fallback へ戻ることを確認できます。派生では probe を有効にして「危険」を選び、反射だけが落ちても輪郭が残ることを試してください。",
+      "bodyEn": "Remove an estimate mid-flow, then confirm the main sample drops stale lighting; test critical-budget reflection fallback in the derivative."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "調査: W3C specification、Immersive Web explainer、MDN。設計: grant、freshness、quality を分離。実装: Light Probe Receipt Garden と Reflection Budget Prism。次: 実 XRSession / XRLightProbe、shader の harmonics、GPU timing、光環境データの同意画面を同じ receipt に接続します。",
+      "bodyEn": "Research became separate grant, freshness, and quality contracts; next is real probes, shaders, timing, and consent."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "環境光推定は AR のリアリティを上げるための入力ですが、正しく使うと『現実を測れた』という主張ではなく『この frame ではこの近似を採用した』という描画上の契約になります。見た目の連続性だけを優先して古い推定を隠すと、空間理解の誤解を招くため、fallback を体験の一部にする価値があります。",
+      "bodyEn": "Lighting estimation is a rendering approximation, not a claim of perfect environmental truth; visible fallback protects that boundary."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 outputs/2026-12-04_html_light_probe_receipt_garden.html を実装しました。何が動くか: light-estimation の交渉、夕方・曇天・推定なし、frame ごとの fresh estimate / neutral fallback を切り替えます。次に足すなら実 XRLightProbe と spherical harmonics shader を接続します。派生 outputs/2026-12-04_html_reflection_budget_prism.html も実装しました。何が動くか: reflection probe と GPU 予算を切り替え、cubemap→ぼかし→primary light の品質経路を表示します。次に足すなら実 reflection cubemap と GPU timing を加えます。",
+      "bodyEn": "The main sample verifies a per-frame light receipt; the derivative verifies explicit reflection-budget degradation."
+    }
+  ]
+}
