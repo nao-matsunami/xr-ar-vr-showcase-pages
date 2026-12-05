@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-05",
+  "headline": "WebXR Anchors を、補正と寿命の見える契約として触る",
+  "headlineEn": "Explore WebXR Anchors as visible contracts for correction and lifetime",
+  "summary": "WebXR Anchors の一次情報と公式サンプルを参照し、空間理解の補正後にだけ確定する配置と、不要になったアンカー参照を解放する判断を、ワークスペース内の自作ミニ試作2本にしました。公開カードは外部デモではなく、どちらも自作です。",
+  "summaryEn": "Two original prototypes expose corrected anchor poses and explicit lifetime decisions rather than listing external demos.",
+  "keyTopics": [
+    "XRFrame.createAnchor() は現実世界との関係を維持する free-floating XRAnchor を非同期で作る。",
+    "hit-test 結果から作る anchor は surface に結び付けられるため、候補と確定を別の UI 状態にする価値がある。",
+    "世界理解の更新・reference space の変化・tracking loss では、古い pose を現在の根拠として確定しない。",
+    "不要な anchor はアプリ側の表示意図が消えた時点で明示的に解放し、寿命を receipt として説明できる。"
+  ],
+  "keyTopicsEn": [
+    "Free-floating anchors preserve a real-world relationship asynchronously.",
+    "Hit-test placement benefits from separate candidate and confirmation states.",
+    "Stale poses must not be committed after corrections or tracking loss.",
+    "Anchor lifetime should follow explicit presentation intent."
+  ],
+  "links": [
+    {
+      "label": "Today's main sample: Anchor Correction Receipt Garden",
+      "url": "../outputs/2026-12-05_html_anchor_correction_receipt_garden.html"
+    },
+    {
+      "label": "Today's derivative sample: Anchor Lifetime Ledger",
+      "url": "../outputs/2026-12-05_html_anchor_lifetime_ledger.html"
+    },
+    {
+      "label": "MDN — XRFrame.createAnchor()",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/XRFrame/createAnchor"
+    },
+    {
+      "label": "W3C — WebXR Device API",
+      "url": "https://www.w3.org/TR/webxr/"
+    },
+    {
+      "label": "Immersive Web — official WebXR samples",
+      "url": "https://github.com/immersive-web/webxr-samples"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "W3C WebXR Device API と Anchors の議論では、アンカーは現実世界の理解が変化しても対象との関係を保つための基盤です。公式 samples の anchors / hit-test-anchors を参照しつつ、外部デモを転載する代わりに、今日は補正を受けたときに何を新鮮な pose とみなすかを操作できる自作 UI にしました。アンカーは『置いた座標を固定する』よりも、『更新される世界理解に対して意図を保つ』ものとして扱うと、追跡ロストや再局在化の説明がしやすくなります。",
+      "bodyEn": "Anchors preserve intent against evolving world understanding; the original UI makes freshness after correction explicit.",
+      "links": [
+        {
+          "label": "MDN — XRFrame.createAnchor()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/XRFrame/createAnchor"
+        },
+        {
+          "label": "Immersive Web — anchors discussion",
+          "url": "https://github.com/immersive-web/anchors"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命 Anchor Correction Receipt Garden は hit-test 候補、世界理解の補正、明示確定、tracking loss を順に操作し、以前の推定を赤いゴースト、現在の anchor pose を緑で表示します。派生 Anchor Lifetime Ledger は label / guide という表示意図に紐づけてアンカーを作り、意図が切れたものだけ release 候補へ送ります。補正と解放を『失敗』ではなく、空間 UI が正直に更新されるリズムとして見せます。",
+      "bodyEn": "The main study makes stale versus fresh poses visible; the derivative makes release follow display intent."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "実装では anchors を optionalFeatures として要求し、実際に使える feature を確認してから frame.createAnchor() または hitTestResult.createAnchor() を呼びます。毎フレーム anchorSpace に対する getPose() を取り、pose がない frame や tracking loss 中に確定ボタンを有効化しません。不要になった anchor は XRAnchor.delete() とアプリ側の参照解除をセットで扱い、session end にも cleanup します。API の対応状況は限定的なので、anchor 非対応時は local-space の短命な preview に戻します。",
+      "bodyEn": "Feature-gate anchors, require a fresh anchor-space pose for commitment, and release references with session cleanup."
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ",
+      "titleEn": "Sample data potential and combinations",
+      "body": "保存対象はカメラ映像や正確な室内座標ではなく、anchor の生成・補正・確定・release の時刻、表示意図、失効理由だけにできます。これを字幕、展示案内、遠隔支援のチェックリストと組み合わせれば、何がどの根拠で置かれ、いつ無効になったかを説明できます。空間マップ、画像、視線、音声へ接続する場合は、別途同意と保持範囲を明示します。",
+      "bodyEn": "Low-risk lifecycle receipts can join captions or guidance without retaining imagery or precise room geometry."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "Anchors Module と実装ブラウザの対応、hit-test anchor の surface 関係、reference space reset 時の pose 更新、session 終了時の anchor cleanup を追います。実機では世界理解の改善で起きる小さな補正を、ユーザーが『勝手に移動した』と感じない表現も観察します。",
+      "bodyEn": "Watch support, hit-test attachment semantics, reset handling, and cleanup behavior."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命で「候補を置く」→「世界理解を補正」→「新しい pose で確定」を順に押してください。赤い旧推定ではなく、緑の補正後だけが確定根拠になることを確認できます。派生では anchor を2つ追加し、1つを見直して release すると、表示意図がない参照だけが台帳から外れることを試してください。",
+      "bodyEn": "Confirm only after correction, then release only the anchor whose display intent expired."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "調査: WebXR Device API、MDN createAnchor、公式 samples。設計: 候補・補正・確定と active・expiring・released を分離。実装: Correction Receipt Garden と Lifetime Ledger。次: 実 XRSession、hit-test / anchor space、session cleanup、再局在化時のアニメーションを接続します。",
+      "bodyEn": "Research became correction and lifetime state contracts; next comes real sessions and anchor spaces."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "空間に残るように見える情報ほど、いつの観測に基づくかと、いつアプリが責任を手放すかを説明する必要があります。アンカーを永続座標の近道にせず、更新される現実理解に合わせた一時的な合意として表示すると、AR / VR の案内や確定操作に信頼を足せます。",
+      "bodyEn": "Anchors are not shortcuts to permanent coordinates; visible correction and expiry build trust."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 outputs/2026-12-05_html_anchor_correction_receipt_garden.html を実装しました。何が動くか: hit-test 候補、補正後の新鮮な anchor pose、明示確定、tracking loss を順に操作でき、旧 pose を確定に使わない receipt を表示します。次に足すなら実 XRHitTestResult.createAnchor() と anchor space の getPose() を接続します。派生 outputs/2026-12-05_html_anchor_lifetime_ledger.html も実装しました。何が動くか: 表示意図ごとに synthetic anchor を追加し、失効したものだけ release する台帳を確認できます。次に足すなら XRAnchor.delete() と session end cleanup を追加します。",
+      "bodyEn": "The main prototype gates commitment on a corrected pose; the derivative makes release follow display intent."
+    }
+  ]
+}
