@@ -853,7 +853,7 @@ function renderDetailPage(day, allDays, pageNumberMap) {
 
       <aside class="preview">
         <h2>${renderBilingual("サンプルプレビュー", "Sample preview", "span", "span", "heading-pair")}</h2>
-        <iframe src="../outputs/${encodeURIComponent(primarySample.fileName)}" loading="lazy" title="${escapeHtml(primarySample.title)}"></iframe>
+        <iframe src="../outputs/${encodeURIComponent(primarySample.fileName)}" loading="lazy" allow="xr-spatial-tracking" title="${escapeHtml(primarySample.title)}"></iframe>
       </aside>
     </section>
   </main>
