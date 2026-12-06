@@ -42,7 +42,7 @@ export async function startXR({mode = 'immersive-vr', optionalFeatures = [], onS
       session.requestAnimationFrame(frame);
       const pose = xrFrame.getViewerPose(space);
       if (!pose) return;
-      onFrame?.(xrFrame, space);
+      onFrame?.(xrFrame, space, layer, pose);
       gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);
       gl.clearColor(0.025,0.05,0.09,mode === 'immersive-ar' ? 0 : 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(program); gl.bindBuffer(gl.ARRAY_BUFFER,buffer); gl.enableVertexAttribArray(pos); gl.vertexAttribPointer(pos,3,gl.FLOAT,false,0,0); gl.uniform4fv(color,getColor());

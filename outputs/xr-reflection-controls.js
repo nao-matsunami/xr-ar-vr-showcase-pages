@@ -1,0 +1,6 @@
+import {startReflectionStudy} from './xr-reflection-runtime.js';
+const panel=document.createElement('section');panel.style.cssText='max-width:980px;margin:20px auto 32px;padding:18px;border:1px solid #426e97;border-radius:16px;background:#102238;color:#eef6ff;font:15px/1.6 system-ui';
+panel.innerHTML='<h2>実機 AR モード（環境反射）</h2><p>WebXR immersive-ar と光推定に対応する機器のブラウザから HTTPS で開きます。正面の球に利用可能な環境反射を表示し、タップで反射の強・弱・無効を切替えます。弱はぼかしではなく反射の混合量を抑えた簡易表現です。反射が利用できない場合は主光または中立色で表示します。元の画面はシミュレーション。実機検証は未実施です。</p><button id="xr-ref-start">AR を開始</button> <button id="xr-ref-stop" disabled>AR を終了</button><p id="xr-ref-status" role="status">未開始</p>';
+document.body.append(panel);const start=panel.querySelector('#xr-ref-start'),stop=panel.querySelector('#xr-ref-stop'),status=panel.querySelector('#xr-ref-status');let session=null;
+start.onclick=async()=>{start.disabled=true;status.textContent='AR を要求中…';try{session=await startReflectionStudy({onStatus:s=>status.textContent=s,onEnd:()=>{session=null;start.disabled=false;stop.disabled=true;status.textContent='AR を終了しました。';}});stop.disabled=false;}catch(e){start.disabled=false;status.textContent='開始できません: '+(e.message||e.name)+' 対応機器・ブラウザ・権限をご確認ください。';}};
+stop.onclick=async()=>{if(session)await session.end();};

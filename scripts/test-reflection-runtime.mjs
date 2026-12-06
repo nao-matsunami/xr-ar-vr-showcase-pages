@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {startReflectionStudy} from '../outputs/xr-reflection-runtime.js';
+globalThis.window={isSecureContext:true};
+const events={}, probeEvents={}, calls=[];let texture=null, deleted=0, frameCallback, ended=0;
+const gl={VERTEX_SHADER:1,FRAGMENT_SHADER:2,COMPILE_STATUS:3,LINK_STATUS:4,ARRAY_BUFFER:5,STATIC_DRAW:6,FRAMEBUFFER:7,COLOR_BUFFER_BIT:8,DEPTH_BUFFER_BIT:16,DEPTH_TEST:17,FLOAT:9,TRIANGLES:10,TEXTURE0:11,TEXTURE_CUBE_MAP:12,makeXRCompatible:async()=>{},createShader:()=>({}),shaderSource(){},compileShader(){},getShaderParameter:()=>true,createProgram:()=>({}),attachShader(){},linkProgram(){},deleteShader(){},getProgramParameter:()=>true,createBuffer:()=>({}),bindBuffer(){},bufferData(){},getAttribLocation:()=>0,getUniformLocation:(p,n)=>n,bindFramebuffer(){},clearColor(){},clear(){},enable(){},useProgram(){},enableVertexAttribArray(){},vertexAttribPointer(){},uniform3fv(){},uniformMatrix4fv(){},uniform1f:(n,v)=>calls.push([n,v]),activeTexture(){},bindTexture:(t,v)=>calls.push(['texture',v]),uniform1i(){},viewport(){},drawArrays:()=>calls.push(['draw']),deleteBuffer(){deleted++},deleteProgram(){deleted++}};
+globalThis.document={createElement:()=>({getContext:()=>gl})};globalThis.XRWebGLLayer=class{constructor(){this.framebuffer={}}getViewport(){return{x:0,y:0,width:1,height:1}}};globalThis.XRWebGLBinding=class{getReflectionCubeMap(){return texture}};
+const probe={probeSpace:{},addEventListener:(n,f)=>probeEvents[n]=f,removeEventListener:n=>delete probeEvents[n]};
+const session={visibilityState:'visible',addEventListener:(n,f)=>events[n]=f,updateRenderState(){},requestReferenceSpace:async()=>({}),requestLightProbe:async()=>probe,requestAnimationFrame:f=>frameCallback=f,end:async()=>events.end()};
+Object.defineProperty(globalThis,'navigator',{value:{xr:{requestSession:async(mode,opt)=>{assert.equal(mode,'immersive-ar');assert.deepEqual(opt.optionalFeatures,['light-estimation']);return session;}}},configurable:true});
+let state='';await startReflectionStudy({onStatus:s=>state=s,onEnd:()=>ended++});assert.match(state,/反射なし/);
+const matrix=new Float32Array(16);const frame={getViewerPose:()=>({views:[{projectionMatrix:matrix,transform:{inverse:{matrix},position:{x:0,y:0,z:0}}}]}),getLightEstimate:()=>({primaryLightIntensity:{x:1,y:1,z:1}}),getPose:()=>({transform:{matrix}})};
+frameCallback(0,frame);assert.deepEqual(calls.find(c=>c[0]==='weight'),['weight',0]);
+texture={};probeEvents.reflectionchange();frameCallback(0,frame);assert.ok(calls.some(c=>c[0]==='texture'&&c[1]===texture));assert.ok(calls.some(c=>c[0]==='weight'&&c[1]===.9));
+events.select();frameCallback(0,frame);assert.ok(calls.some(c=>c[0]==='weight'&&c[1]===.3));events.select();frameCallback(0,frame);assert.equal(calls.filter(c=>c[0]==='weight').at(-1)[1],0);
+session.visibilityState='hidden';events.select();frameCallback(0,frame);assert.equal(calls.filter(c=>c[0]==='weight').at(-1)[1],0);
+await session.end();assert.equal(deleted,2);assert.equal(ended,1);assert.equal(probeEvents.reflectionchange,undefined);console.log('reflection fallback, cubemap refresh, quality selection and cleanup: OK');
