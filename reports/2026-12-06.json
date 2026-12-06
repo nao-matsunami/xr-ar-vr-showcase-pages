@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-06",
+  "headline": "WebXR の空間要求を、同意と trusted UI の境界として触る",
+  "headlineEn": "Explore WebXR spatial requests as consent and trusted-UI boundaries",
+  "summary": "12月4日公開の W3C WebXR Device API CRD を一次情報として参照し、要求と実際の付与を分ける同意レシート、trusted UI 中にページが入力を扱わない派生試作を自作しました。公開カードの中心は外部デモではなく、どちらもワークスペース内の最小サンプルです。",
+  "summaryEn": "Two original prototypes make feature grants and trusted-UI input boundaries visible without republishing external demos.",
+  "keyTopics": [
+    "W3C WebXR Device API の Candidate Recommendation Draft が 2026年12月4日に公開された。",
+    "requiredFeatures は使えなければセッションを開始しない条件、optionalFeatures は使えれば拡張する条件として設計する。",
+    "空間参照空間は pose・床高・移動範囲などのセンシティブな推論につながり得るため、要求と実際の付与を分けて示す。",
+    "trusted UI 中は user agent が XRSession を hidden または visible-blurred にし、ページによる input / pose の観測を防ぐ。"
+  ],
+  "keyTopicsEn": [
+    "The WebXR Device API CRD was published on 4 December 2026.",
+    "Required and optional features express different session contracts.",
+    "Spatial reference spaces can expose sensitive inferences.",
+    "Trusted UI requires pages to stop treating input and poses as actionable."
+  ],
+  "links": [
+    {
+      "label": "Today's main sample: Spatial Consent Receipt Studio",
+      "url": "../outputs/2026-12-06_html_spatial_consent_receipt_studio.html"
+    },
+    {
+      "label": "Today's derivative sample: Trusted UI Input Shield",
+      "url": "../outputs/2026-12-06_html_trusted_ui_input_shield.html"
+    },
+    {
+      "label": "W3C — WebXR Device API, 4 Dec 2026 CRD",
+      "url": "https://www.w3.org/TR/2026/CRD-webxr-20261204/"
+    },
+    {
+      "label": "W3C — WebXR Device API latest publication",
+      "url": "https://www.w3.org/TR/webxr/"
+    },
+    {
+      "label": "Immersive Web — official WebXR samples",
+      "url": "https://github.com/immersive-web/webxr-samples"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "W3C の 12月4日 CRD は、XR を開始する前に feature dependency と user intent を扱い、trusted UI 中にはページが入力を盗み見ないため visibilityState を hidden / visible-blurred にすることを明記します。これは権限ダイアログを飾りとして置く話ではなく、空間体験の UI が『何を要求し、何を受け取らず、いつ止まるか』を表現する設計課題です。公式 samples は参照に留め、今日はその境界を小さな自作 UI として操作可能にしました。",
+      "bodyEn": "The CRD makes grants and trusted-UI visibility explicit; the prototypes turn those contracts into touchable original UI.",
+      "links": [
+        {
+          "label": "W3C — Feature dependencies and user intent",
+          "url": "https://www.w3.org/TR/2026/CRD-webxr-20261204/#feature-dependencies"
+        },
+        {
+          "label": "W3C — Trusted environment",
+          "url": "https://www.w3.org/TR/2026/CRD-webxr-20261204/#trusted-environment"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命 Spatial Consent Receipt Studio は local を必須、local-floor / bounded-floor を任意として request を組み、UA が返した enabledFeatures だけで描画範囲を変えます。bounded-floor が未付与なら境界を推測せず縮退します。派生 Trusted UI Input Shield は page / trusted UI / page 外の3状態を切り替え、blurred や hidden では過去の select を再利用せず、新しい入力でだけ復帰します。",
+      "bodyEn": "The main study renders only granted spaces; the derivative cancels page intent during trusted UI."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "実装では requestSession(mode, { requiredFeatures, optionalFeatures }) をクリックなど transient activation 内で呼び、成功後は session.enabledFeatures を確認して機能を有効化します。local-floor / bounded-floor は required にすると開始失敗の理由になり得るため、用途が限定的なら optional から始めます。visibilitychange と XRSession visibilityState を監視し、hidden / visible-blurred で input 処理・pose に基づく確定・高頻度描画を止め、visible 復帰後も新しい frame と gesture を要求します。",
+      "bodyEn": "Request in transient activation, gate on enabledFeatures, and require fresh frame/input after visibility recovery."
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ",
+      "titleEn": "Sample data potential and combinations",
+      "body": "保存するなら request 時刻、feature の用途、付与・不付与、縮退先、visibility の遷移だけに留めれば、部屋の形状や正確な pose を保持せずに説明可能です。展示のオンボーディング、遠隔支援の開始画面、AI が出す空間注釈の公開範囲に組み合わせると、機能の不在をエラーでなく安全な代替経路として見せられます。音・カメラ・視線を結ぶ場合は別の目的説明と保持期限を加えます。",
+      "bodyEn": "Feature receipts can document safe fallbacks without retaining room geometry or precise poses."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "W3C CRD から次の改訂までの差分、Permissions Policy と xr-spatial-tracking の実装、各ブラウザの enabledFeatures の振る舞い、system dialog / URL bar での visibilityState を追います。特に、任意 feature が使えない機器でも説明を失わない導線を実機で確認します。",
+      "bodyEn": "Watch CRD changes, permissions-policy support, feature grants, and real visibility behavior."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命で local と local-floor、bounded-floor を選び、「ユーザー操作で request」→「UA が結果を返す」→「許可済みの空間だけ使う」を順に押してください。要求した bounded-floor が描かれないまま local-floor に縮退する理由を receipt で追えます。派生では選択入力を1回作った後に trusted UI を開き、復帰後に古い入力が自動実行されず、新しい入力だけが数えられることを確認してください。",
+      "bodyEn": "Watch a requested feature fall back honestly, then verify old input is never replayed after trusted UI."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "調査: W3C Device API CRD、trusted environment、公式 samples。設計: request / grant / use と visible / blurred / hidden を分離。実装: Consent Receipt Studio と Input Shield。次: 実機 session、Permissions Policy、feature ごとの説明文、復帰後の fresh-frame 判定を接続します。",
+      "bodyEn": "Research became explicit grant and visibility state machines; next comes real session wiring."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "空間コンピューティングでは、使えた機能だけでなく、使わなかったデータと、その判断を誰が担ったかが体験の信頼性をつくります。ページの UI は UA の trusted UI を再現しようとせず、境界の手前で自分の処理を止める。こうした『見せない／推測しない』設計は、AR の案内、VR の没入、WebXR の互換性を同じ言葉で扱う土台になります。",
+      "bodyEn": "Trust comes from visible boundaries: do not emulate trusted UI, do not infer unavailable data."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 outputs/2026-12-06_html_spatial_consent_receipt_studio.html を実装しました。何が動くか: required / optional feature を選び、ユーザー操作、付与、縮退後の描画を receipt と地図で確認できます。次に足すなら実際の navigator.xr.requestSession() と session.enabledFeatures を接続します。派生 outputs/2026-12-06_html_trusted_ui_input_shield.html も実装しました。何が動くか: visible / visible-blurred / hidden の3状態を切り替え、trusted UI 中に入力を確定せず復帰後は新しい select だけを受け取れます。次に足すなら XRSession.visibilityState と visibilitychange を接続します。",
+      "bodyEn": "The main prototype exposes grants and safe fallback; the derivative blocks input through trusted UI states."
+    }
+  ]
+}
