@@ -1,0 +1,9 @@
+import {startXR} from './xr-shared-runtime.js';
+const panel=document.createElement('section');
+panel.style.cssText='max-width:980px;margin:20px auto 32px;padding:18px;border:1px solid #426e97;border-radius:16px;background:#102238;color:#eef6ff;font:15px/1.6 system-ui';
+panel.innerHTML='<h2>実機 AR モード（光推定）</h2><p>WebXR immersive-ar と light-estimation 対応の機器・ブラウザで HTTPS の公開ページを開き、AR を開始します。正面の菱形の色と明るさはその frame の主光強度から計算し、推定値がなければ中立色に戻ります。元の画面はシミュレーションです。実機検証は未実施です。</p><button id="xr-light-start">AR を開始</button> <button id="xr-light-stop" disabled>AR を終了</button><p id="xr-light-status" role="status">未開始</p>';
+document.body.append(panel);
+const start=panel.querySelector('#xr-light-start'),stop=panel.querySelector('#xr-light-stop'),status=panel.querySelector('#xr-light-status');let session=null,probe=null,color=[.45,.45,.45,1],epoch=0,last='';
+function show(s){if(s!==last){last=s;status.textContent=s;}}
+start.onclick=async()=>{start.disabled=true;probe=null;color=[.45,.45,.45,1];const run=++epoch;show('AR を要求中…');try{session=await startXR({mode:'immersive-ar',optionalFeatures:['light-estimation'],onSession:s=>{if(typeof s.requestLightProbe!=='function'){show('光推定 API がありません。中立色を使用します。');return;}s.requestLightProbe().then(p=>{if(run===epoch){probe=p;show('光プローブを取得。毎フレームの推定を待ちます。');}}).catch(e=>show('光推定を利用できません: '+(e.name||e.message)+'。中立色を使用します。'));},onFrame:frame=>{const estimate=probe&&frame.getLightEstimate?.(probe);if(!estimate){color=[.45,.45,.45,1];return;}const v=estimate.primaryLightIntensity;const map=n=>Math.max(.08,Math.min(1,Math.sqrt(Math.max(0,n))*0.55));color=[map(v.x),map(v.y),map(v.z),1];show('実環境の主光強度をこの frame の色に反映中。');},getColor:()=>color,onEnd:()=>{epoch++;session=null;probe=null;start.disabled=false;stop.disabled=true;show('AR を終了しました。');}});stop.disabled=false;}catch(e){start.disabled=false;show('開始できません: '+(e.message||e.name)+' 対応機器と権限をご確認ください。');}};
+stop.onclick=async()=>{if(session)await session.end();};

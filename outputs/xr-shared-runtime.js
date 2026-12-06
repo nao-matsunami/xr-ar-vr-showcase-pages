@@ -1,5 +1,5 @@
 /* Small WebXR rendering runtime. Each sample owns its interaction policy. */
-export async function startXR({mode = 'immersive-vr', optionalFeatures = [], onSession, onSelect, onVisibility, onEnd, getColor = () => [0.35, 0.9, 0.75, 1]}) {
+export async function startXR({mode = 'immersive-vr', optionalFeatures = [], onSession, onSelect, onVisibility, onEnd, onFrame, getColor = () => [0.35, 0.9, 0.75, 1]}) {
   if (!window.isSecureContext) throw new Error('HTTPS または localhost で開いてください。');
   if (!navigator.xr) throw new Error('このブラウザでは WebXR を利用できません。');
   // Request synchronously in the user activation handler, before any await.
@@ -42,6 +42,7 @@ export async function startXR({mode = 'immersive-vr', optionalFeatures = [], onS
       session.requestAnimationFrame(frame);
       const pose = xrFrame.getViewerPose(space);
       if (!pose) return;
+      onFrame?.(xrFrame, space);
       gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);
       gl.clearColor(0.025,0.05,0.09,mode === 'immersive-ar' ? 0 : 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(program); gl.bindBuffer(gl.ARRAY_BUFFER,buffer); gl.enableVertexAttribArray(pos); gl.vertexAttribPointer(pos,3,gl.FLOAT,false,0,0); gl.uniform4fv(color,getColor());
