@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import {startAnchorStudy} from '../outputs/xr-anchor-runtime.js';
+
+globalThis.window={isSecureContext:true};
+const matrix=new Float32Array(16), events={}, hits=[];let deleted=0,canceled=0,draws=0,status='';
+const gl={VERTEX_SHADER:1,FRAGMENT_SHADER:2,COMPILE_STATUS:3,LINK_STATUS:4,ARRAY_BUFFER:5,STATIC_DRAW:6,FRAMEBUFFER:7,COLOR_BUFFER_BIT:8,DEPTH_BUFFER_BIT:16,FLOAT:9,TRIANGLES:10,makeXRCompatible:async()=>{},createShader:()=>({}),shaderSource(){},compileShader(){},getShaderParameter:()=>true,createProgram:()=>({}),attachShader(){},linkProgram(){},deleteShader(){},getProgramParameter:()=>true,createBuffer:()=>({}),bindBuffer(){},bufferData(){},getAttribLocation:()=>0,getUniformLocation:()=>({}),bindFramebuffer(){},clearColor(){},clear(){},useProgram(){},enableVertexAttribArray(){},vertexAttribPointer(){},uniform4fv(){},viewport(){},uniformMatrix4fv(){},drawArrays(){draws++},deleteBuffer(){},deleteProgram(){}};
+globalThis.document={createElement:()=>({getContext:()=>gl})};
+globalThis.XRWebGLLayer=class{constructor(){this.framebuffer={}}getViewport(){return{x:0,y:0,width:1,height:1}}};
+const source={cancel(){canceled++}};
+const session={visibilityState:'visible',addEventListener:(type,fn)=>events[type]=fn,updateRenderState(){},requestReferenceSpace:async type=>({type}),requestHitTestSource:async()=>source,requestAnimationFrame:fn=>session.frame=fn,end:async()=>events.end()};
+Object.defineProperty(globalThis,'navigator',{value:{xr:{requestSession:async(mode,options)=>{assert.equal(mode,'immersive-ar');assert.deepEqual(options.requiredFeatures,['hit-test','anchors']);return session;}}},configurable:true});
+const anchor=()=>({anchorSpace:{},delete(){deleted++}});
+const hit={getPose:()=>({transform:{matrix}}),createAnchor:async()=>anchor()};
+const frame={getViewerPose:()=>({views:[{projectionMatrix:matrix,transform:{inverse:{matrix}}}]}),getHitTestResults:()=>hits,getPose:()=>({transform:{matrix}})};
+await startAnchorStudy({kind:'ledger',onStatus:s=>status=s});
+await events.select({frame});assert.match(status,/面が見つかりません/);
+hits.push(hit);session.frame(0,frame);assert.equal(draws,1);
+await events.select({frame});await events.select({frame});await events.select({frame});assert.match(status,/3 を作成/);
+await events.select({frame});assert.equal(deleted,1);assert.match(status,/解放/);
+session.visibilityState='hidden';await events.select({frame});assert.equal(deleted,1);
+await session.end();assert.equal(deleted,3);assert.equal(canceled,1);
+session.visibilityState='visible';let tracked=true;const correctionFrame={...frame,getPose:()=>tracked?{transform:{matrix}}:null};
+await startAnchorStudy({kind:'correction',onStatus:s=>status=s});
+await events.select({frame:correctionFrame});tracked=false;await events.select({frame:correctionFrame});assert.match(status,/追跡が失われた/);
+tracked=true;await events.select({frame:correctionFrame});assert.match(status,/確定/);await session.end();assert.equal(deleted,4);
+console.log('AR hit-test, anchor creation, release, hidden-input guard and cleanup: OK');

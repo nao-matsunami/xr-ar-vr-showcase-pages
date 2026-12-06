@@ -1,0 +1,10 @@
+import {startAnchorStudy} from './xr-anchor-runtime.js';
+const kind=location.pathname.includes('lifetime_ledger')?'ledger':'correction';
+const panel=document.createElement('section');
+panel.style.cssText='max-width:980px;margin:20px auto 32px;padding:18px;border:1px solid #426e97;border-radius:16px;background:#102238;color:#eef6ff;font:15px/1.6 system-ui';
+const steps=kind==='ledger'?'黄色い十字が面に出たら画面をタップしてアンカーを作成。3個作った後のタップで最古の1個を解放します。':'黄色い十字が面に出たら画面をタップしてアンカーを作成。緑の十字を追跡中にもう一度タップすると青に変わり確定します。';
+panel.innerHTML='<h2>実機 AR モード</h2><p>WebXR の immersive-ar、hit-test、anchors に対応する機器・ブラウザで HTTPS の公開ページを開いてください。'+steps+' 上の画面はシミュレーションです。実機検証は未実施です。</p><button id="xr-anchor-start">AR を開始</button> <button id="xr-anchor-stop" disabled>AR を終了</button><p id="xr-anchor-status" role="status">未開始</p>';
+document.body.append(panel);
+const start=panel.querySelector('#xr-anchor-start'),stop=panel.querySelector('#xr-anchor-stop'),status=panel.querySelector('#xr-anchor-status');let session=null;
+start.onclick=async()=>{start.disabled=true;status.textContent='AR を要求中…';try{session=await startAnchorStudy({kind,onStatus:message=>{status.textContent=message;},onEnd:()=>{session=null;start.disabled=false;stop.disabled=true;status.textContent='AR を終了し、アンカーを解放しました。';}});stop.disabled=false;}catch(e){start.disabled=false;status.textContent='開始できません: '+(e.message||e.name)+' 対応機器・ブラウザ・権限をご確認ください。';}};
+stop.onclick=async()=>{if(session)await session.end();};

@@ -20,4 +20,4 @@ $('confirm').onclick=()=>{state='confirmed';$('rule').textContent='確定済み�
 $('lose').onclick=()=>{state='lost';old.style.opacity=box.style.opacity=.22;$('rule').textContent='tracking loss。最後の姿勢を現在位置のように扱わず、確定操作を停止します。';log('tracking lost','last pose remains visible as history, not actionable geometry');controls()};
 $('reset').onclick=()=>{state='idle';pos={x:44,y:62};previous=null;old.style.opacity=box.style.opacity=1;draw();$('rule').textContent='まず候補を置いてください。確定はアンカー作成の成功ではなく、補正後を含む新鮮な frame を見てからです。';log('reset','no anchor retained');controls()};draw();log('ready','synthetic model; no camera, device pose, or spatial data is collected');controls();
 </script>
-</html>
+<script type="module" src="./xr-anchor-controls.js"></script></html>
