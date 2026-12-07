@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-08",
+  "headline": "最新 frame だけで置く WebXR hit-test の小さな約束",
+  "headlineEn": "Make a small WebXR hit-test promise with fresh frames only",
+  "summary": "WebXR Hit Test Module、MDN の hit-test / reference space 資料、Immersive Web の公式 samples を参照し、公開 HTTPS で実機 AR を開始できる自作サンプル2本を追加しました。両方とも WebGL 描画、hit-test、入力、終了処理、非対応フォールバックを実装していますが、実機検証は未実施です。",
+  "summaryEn": "Two original HTTPS-ready AR studies use real WebXR hit testing, rendering, input, cleanup, and explicit fallbacks; hardware verification remains pending.",
+  "keyTopics": [
+    "Hit Test Module は現実空間に対して ray を投げ、物体との交点と面の向きを返すための WebXR 拡張である。",
+    "hit-test は session feature として要求し、xr-spatial-tracking Permissions Policy が許可された document でのみ利用できる。",
+    "requestHitTestSource() は viewer space などを基準に source を作り、各 XRFrame の getHitTestResults() で結果を読む。",
+    "hit-test と reference space は Baseline ではなく、HTTPS と端末・ブラウザごとの差を前提に、安全な縮退経路が必要である。"
+  ],
+  "keyTopicsEn": [
+    "Hit testing casts a ray against the real world and returns an intersection pose.",
+    "It is a session feature gated by xr-spatial-tracking policy.",
+    "A source is read from each XRFrame, not treated as a permanent pose.",
+    "Support is experimental and varies by secure-device browser combination."
+  ],
+  "links": [
+    {
+      "label": "Today's main sample: Hit-test Freshness Reticle",
+      "url": "../outputs/2026-12-08_html_hit_test_freshness_reticle.html"
+    },
+    {
+      "label": "Today's derivative sample: Hit-test Commit Window",
+      "url": "../outputs/2026-12-08_html_hit_test_commit_window.html"
+    },
+    {
+      "label": "Immersive Web — WebXR Hit Test Module",
+      "url": "https://immersive-web.github.io/hit-test/"
+    },
+    {
+      "label": "MDN — XRSession.requestHitTestSource()",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/XRSession/requestHitTestSource"
+    },
+    {
+      "label": "MDN — XRSession.requestReferenceSpace()",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/XRSession/requestReferenceSpace"
+    },
+    {
+      "label": "Immersive Web — official WebXR samples",
+      "url": "https://github.com/immersive-web/webxr-samples"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "Hit Test Module は、現実空間で検出した plane・point・mesh に ray を当て、AR オブジェクトを置く座標と向きを返す仕組みです。興味深いのは、これは『最後に見つけた面』を保存する API ではなく、frame ごとの観測であることです。公式 sample は参照に留め、今日の公開カードは古い pose を描画・確定に使わない自作の最小 AR 実装にしました。",
+      "bodyEn": "Hit test is frame evidence, not a permanent surface; the originals make that distinction visible.",
+      "links": [
+        {
+          "label": "Hit Test Module — initialization and feature descriptor",
+          "url": "https://immersive-web.github.io/hit-test/#initialization"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命 Freshness Reticle は viewer から plane hit を毎 frame 取得し、その frame に pose があるときだけ小さなレティクルを WebGL で描きます。派生 Commit Window は同じ最新 pose で発生した select だけを候補にし、visibility が変わるか hit が消えたら候補を破棄します。これにより、探索・候補・確定を一つの古い座標に混ぜません。",
+      "bodyEn": "The main draws only a current reticle; the derivative turns only current-hit selects into explicitly committed candidates."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "開始ボタンの click 内で immersive-ar を request し、local と hit-test を requiredFeatures にしました。session 作成後に viewer / local reference space と XRHitTestSource を作り、XRFrame.getHitTestResults(source) の先頭結果を local space の pose として描画します。source は end 時に cancel し、WebGL buffer / program も解放します。select は visibilityState が visible かつ最新 hit pose がある場合だけ渡します。hit-test は xr-spatial-tracking Permissions Policy の制約を受けるため、iframe 埋め込みでは allow 属性・policy も確認対象です。",
+      "bodyEn": "Request local and hit-test in activation, read the source per frame, cancel it on end, and only admit selects with a visible fresh pose."
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ",
+      "titleEn": "Sample data potential and combinations",
+      "body": "保存するなら hit 有無、候補の生成・破棄・確定、feature が利用できなかった理由だけで足ります。面の polygon、カメラ画像、精密 pose は保持しません。展示のオブジェクト配置、作業手順のチェックポイント、AI が提案した空間ラベルの確定前プレビューと結ぶと、観測とユーザー意思を分離したまま案内できます。",
+      "bodyEn": "Small receipts for hit availability and candidate decisions explain the flow without retaining geometry or camera imagery."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "Hit Test Module の privacy / entityTypes 議論、immersive-ar と xr-spatial-tracking のブラウザ差、requestHitTestSource の例外、transient-input hit test、anchors への接続を追います。対応端末では、カメラ移動・画面中断・平面消失で本当に古いレティクルや候補が残らないかを実機で確認します。",
+      "bodyEn": "Watch privacy, entity types, browser support, transient input hit tests, and anchor integration on actual hardware."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "対応端末で公開 HTTPS ページを開き、本命の「AR を開始」後に机や床をゆっくり見てください。レティクルは fresh hit があるときだけ出ます。派生ではレティクルが出ている状態で select し、候補を確定または破棄します。平面を見失うか中断した後は、候補が残らず新しい hit を待つことを確認します。非対応なら開始せず説明だけを確認してください。",
+      "bodyEn": "Verify that reticles and candidates disappear rather than reuse stale hit data after loss or interruption."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "調査: Hit Test Module、MDN hit-test / reference space、公式 samples。設計: frame 観測と確定を分離。実装: immersive-ar、per-view WebGL 描画、viewer hit source、fresh select、終了時の source / GL 解放。次: 実機で hit loss を記録し、明示確定済みの pose から anchor 作成へ進みます。",
+      "bodyEn": "Research became a frame-freshness contract; next is real-device loss testing and confirmed-pose anchors."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "AR の見た目が安定していても、根拠となる空間観測は常に更新されます。だから UI は『ここに置ける』と断言するより、『この frame では候補がある』と小さく示し、消えたら取り消す方が誠実です。この時間的な余白は、機器差と tracking の揺れを隠すためではなく、ユーザーに確定の責任を返すための設計になります。",
+      "bodyEn": "A small, revocable current-frame claim is more trustworthy than a permanent-looking spatial assertion."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 `outputs/2026-12-08_html_hit_test_freshness_reticle.html` を実装しました。何が動くか: 実機 immersive-ar で plane hit を毎 frame 読み、fresh hit のときだけ WebGL レティクルを描画し、fresh select を数えます。次に足すなら hit 結果の信頼度表示と anchor 作成です。派生 `outputs/2026-12-08_html_hit_test_commit_window.html` も実装しました。何が動くか: fresh hit の select だけを明示確定待ち候補にし、hit loss / visibility 変化では破棄します。次に足すなら確定候補からの anchor create と永続化です。どちらも実機未検証です。",
+      "bodyEn": "Main: frame-fresh reticle and select receipt. Derivative: explicit commit window. Both await hardware verification."
+    }
+  ]
+}
