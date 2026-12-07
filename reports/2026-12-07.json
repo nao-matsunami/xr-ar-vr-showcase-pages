@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-07",
+  "headline": "DOM Overlay を XR 入力と分ける AR チェックポイント",
+  "headlineEn": "Separate DOM Overlay confirmation from XR input in AR",
+  "summary": "W3C WebXR DOM Overlays と WebXR Device API、MDN のライフサイクル・入力資料を参照し、公開 HTTPS 上で実機 AR を開始できる自作サンプル2本を追加しました。両方とも WebGL 描画、入力、終了、非対応フォールバックを実装していますが、実機検証は未実施です。",
+  "summaryEn": "Two original HTTPS-ready AR samples use real WebXR session, rendering, input, cleanup, and honest fallbacks; hardware verification remains pending.",
+  "keyTopics": [
+    "DOM Overlay は immersive session 開始時に root を指定して要求する任意 feature で、付与の確認には session.domOverlayState を使える。",
+    "インタラクティブな overlay 領域では beforexrselect を preventDefault し、DOM 操作と XR select の二重入力を防げる。",
+    "WebXR はユーザー操作から requestSession() を呼び、XRSession の frame、input、end を一つのライフサイクルとして扱う。",
+    "AR 対応や DOM Overlay の付与は端末・ブラウザごとに異なるため、optional request と明示的な縮退表示を前提にする。"
+  ],
+  "keyTopicsEn": [
+    "DOM Overlay is an optional feature with a session-start root and observable state.",
+    "beforexrselect can prevent duplicate UI and XR input.",
+    "Session request, rendering, input, and cleanup form one lifecycle.",
+    "AR and overlay availability vary by device, so fallbacks must be explicit."
+  ],
+  "links": [
+    {
+      "label": "Today's main sample: DOM Overlay Checkpoint Garden",
+      "url": "../outputs/2026-12-07_html_dom_overlay_checkpoint_garden.html"
+    },
+    {
+      "label": "Today's derivative sample: Overlay Intent Gate",
+      "url": "../outputs/2026-12-07_html_overlay_intent_gate.html"
+    },
+    {
+      "label": "Immersive Web — WebXR DOM Overlays Module",
+      "url": "https://immersive-web.github.io/dom-overlays/"
+    },
+    {
+      "label": "W3C — WebXR Device API",
+      "url": "https://www.w3.org/TR/webxr/"
+    },
+    {
+      "label": "MDN — WebXR application life cycle",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API/Lifecycle"
+    },
+    {
+      "label": "Immersive Web — official WebXR samples",
+      "url": "https://github.com/immersive-web/webxr-samples"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "DOM Overlay は、AR の上に DOM を置くだけの飾りではありません。仕様は interactive region で beforexrselect により XR input を止める仕組みを定めています。これを使うと、空間を指した select を『候補』として扱い、画面上の確認を別の責務として設計できます。公式サンプルは参照に留め、本日のカードはこの境界を扱う自作の最小 AR 実装です。",
+      "bodyEn": "DOM Overlay provides an input boundary, not merely visual UI; today’s originals make that boundary operable.",
+      "links": [
+        {
+          "label": "DOM Overlay: suppress duplicate XR input",
+          "url": "https://immersive-web.github.io/dom-overlays/#dom-overlay-input"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命は青緑の WebGL 正方形を local 空間の正面に描き、overlay の確認ボタンでのみ checkpoint を通します。派生は紫の正方形を XR select の保留候補として色替えし、overlay の確定／破棄まで永続的な操作にしません。DOM Overlay が付与されなければ、その事実を表示し、AR レンダリングだけを続けます。",
+      "bodyEn": "The main sample uses overlay confirmation; the derivative keeps XR selects pending until an explicit commit."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "開始ボタンの click 内で immersive-ar を request し、requiredFeatures は local のみにしました。dom-overlay は root を添えた optionalFeatures とし、session.domOverlayState の有無で UI を説明します。XRWebGLLayer の各 view を描画し、select は visibilityState が visible のときだけ処理します。end イベントで WebGL buffer / program と画面状態を解放し、visibility 非 visible では保留候補を破棄します。",
+      "bodyEn": "Request local AR in activation, treat DOM overlay as optional, render every view, gate input, and clean up on end."
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ",
+      "titleEn": "Sample data potential and combinations",
+      "body": "保持してよいのは overlay が付与されたか、候補・確定・破棄の件数、visibility 遷移などの最小ログです。カメラ画像、空間メッシュ、正確な pose は保存しません。展示の安全確認、遠隔支援の手順、AI が提案する配置案の『確定前プレビュー』と組み合わせれば、誰が何を確定したかを説明しやすくなります。",
+      "bodyEn": "Keep only small interaction receipts, not camera imagery, meshes, or precise poses."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "対応 Android / iOS / ヘッドセットブラウザにおける immersive-ar と DOM Overlay の実装差、Overlay 中の beforexrselect 挙動、Permissions Policy、画面回転・中断復帰時の UI 状態を実機で観察します。overlay 非対応時に同じ確認を安全に 2D UI で出せるかも確認対象です。",
+      "bodyEn": "Watch real browser support, duplicate-input behavior, permissions policy, and interruption recovery."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "対応端末で公開 HTTPS ページを開き、本命の「AR を開始」から四角形が見えたら overlay の「確認して通過」を押してください。XR select の件数が overlay 操作で増えないことを確認します。派生ではまず空間を select して候補を作り、確定か破棄を明示的に選びます。非対応なら開始せず理由を読むだけで構いません。",
+      "bodyEn": "On hardware, verify an overlay press does not add an XR select, then commit or discard a pending select."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "調査: DOM Overlays、Device API、MDN lifecycle/input。設計: XR select と DOM confirmation を二系統化。実装: local AR、WebGL per-view render、optional overlay、visibility gate、終了処理。検証: JSON・JavaScript 構文と生成ページを確認。次: 実機で overlay 付与と interruption を記録し、hit-test 候補に接続します。",
+      "bodyEn": "Research led to two input channels, real AR rendering, cleanup, and an upcoming device check."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "XR の『確定』は、指した瞬間と同じである必要はありません。空間入力は候補をつくり、確認 UI は意図を受け取り、両者を短いレシートで結ぶ。こうすると、機器差や権限差があっても、曖昧な自動実行を避けながら AR・VR・2D の間で同じ対話設計を保てます。",
+      "bodyEn": "Spatial pointing can create a proposal while a separate confirmation captures intent."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 `outputs/2026-12-07_html_dom_overlay_checkpoint_garden.html` を実装しました。何が動くか: 対応実機では immersive-ar、WebGL 描画、任意 DOM Overlay、XR select 計数、終了処理が動きます。次に足すなら hit-test で checkpoint の位置を置きます。派生 `outputs/2026-12-07_html_overlay_intent_gate.html` も実装しました。何が動くか: XR select を保留候補にし、overlay の確定／破棄まで反映しません。次に足すなら anchor 作成前の確認レシートへ接続します。どちらも実機未検証です。",
+      "bodyEn": "Main: AR overlay checkpoint; next add hit-test placement. Derivative: pending XR intent gate; next connect an anchor receipt. Hardware testing is pending."
+    }
+  ]
+}

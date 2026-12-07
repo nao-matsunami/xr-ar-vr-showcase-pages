@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DOM Overlay を XR 入力と分ける AR チェックポイント | 2026-12-07</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .topic-list {
+      display: grid;
+      gap: 12px;
+      padding-left: 22px;
+      margin: 12px 0 0;
+    }
+
+    .topic-list li span {
+      display: block;
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GD2PHJX65F"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GD2PHJX65F');</script></head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.07</p>
+      <h1>DOM Overlay を XR 入力と分ける AR チェックポイント</h1>
+      <p class="hero-subtitle">Separate DOM Overlay confirmation from XR input in AR</p>
+      <p>W3C WebXR DOM Overlays と WebXR Device API、MDN のライフサイクル・入力資料を参照し、公開 HTTPS 上で実機 AR を開始できる自作サンプル2本を追加しました。両方とも WebGL 描画、入力、終了、非対応フォールバックを実装していますが、実機検証は未実施です。</p>
+      <p class="en-copy">Two original HTTPS-ready AR samples use real WebXR session, rendering, input, cleanup, and honest fallbacks; hardware verification remains pending.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-07_html_dom_overlay_checkpoint_garden.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-06.html">← 2026.12.06</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>DOM Overlay Checkpoint Garden</h3>
+              <p>自作 AR 最小試作。実機 AR と DOM Overlay を別々に確認し、画面上の確認ボタンだけが checkpoint を通過させます。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-07_html_dom_overlay_checkpoint_garden.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Overlay Intent Gate</h3>
+              <p>派生試作。実機 AR の select は「候補」に留め、DOM Overlay の明示確認まで確定しません。DOM UI 領域は beforexrselect で XR select の重複を止めます。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-07_html_overlay_intent_gate.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+      <section class="detail-block">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+        <ol class="topic-list">
+          
+            <li>
+              <span>DOM Overlay は immersive session 開始時に root を指定して要求する任意 feature で、付与の確認には session.domOverlayState を使える。</span>
+              <span class="en-copy">DOM Overlay is an optional feature with a session-start root and observable state.</span>
+            </li>
+          
+            <li>
+              <span>インタラクティブな overlay 領域では beforexrselect を preventDefault し、DOM 操作と XR select の二重入力を防げる。</span>
+              <span class="en-copy">beforexrselect can prevent duplicate UI and XR input.</span>
+            </li>
+          
+            <li>
+              <span>WebXR はユーザー操作から requestSession() を呼び、XRSession の frame、input、end を一つのライフサイクルとして扱う。</span>
+              <span class="en-copy">Session request, rendering, input, and cleanup form one lifecycle.</span>
+            </li>
+          
+            <li>
+              <span>AR 対応や DOM Overlay の付与は端末・ブラウザごとに異なるため、optional request と明示的な縮退表示を前提にする。</span>
+              <span class="en-copy">AR and overlay availability vary by device, so fallbacks must be explicit.</span>
+            </li>
+          
+        </ol>
+      </section>
+  
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>DOM Overlay は、AR の上に DOM を置くだけの飾りではありません。仕様は interactive region で beforexrselect により XR input を止める仕組みを定めています。これを使うと、空間を指した select を『候補』として扱い、画面上の確認を別の責務として設計できます。公式サンプルは参照に留め、本日のカードはこの境界を扱う自作の最小 AR 実装です。</p>
+          <p class="en-copy">DOM Overlay provides an input boundary, not merely visual UI; today’s originals make that boundary operable.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://immersive-web.github.io/dom-overlays/#dom-overlay-input" target="_blank" rel="noreferrer">DOM Overlay: suppress duplicate XR input</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction idea</span></span></h2>
+          <p>本命は青緑の WebGL 正方形を local 空間の正面に描き、overlay の確認ボタンでのみ checkpoint を通します。派生は紫の正方形を XR select の保留候補として色替えし、overlay の確定／破棄まで永続的な操作にしません。DOM Overlay が付与されなければ、その事実を表示し、AR レンダリングだけを続けます。</p>
+          <p class="en-copy">The main sample uses overlay confirmation; the derivative keeps XR selects pending until an explicit commit.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production note</span></span></h2>
+          <p>開始ボタンの click 内で immersive-ar を request し、requiredFeatures は local のみにしました。dom-overlay は root を添えた optionalFeatures とし、session.domOverlayState の有無で UI を説明します。XRWebGLLayer の各 view を描画し、select は visibilityState が visible のときだけ処理します。end イベントで WebGL buffer / program と画面状態を解放し、visibility 非 visible では保留候補を破棄します。</p>
+          <p class="en-copy">Request local AR in activation, treat DOM overlay as optional, render every view, gate input, and clean up on end.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ</span><span class="heading-pair-secondary">Sample data potential and combinations</span></span></h2>
+          <p>保持してよいのは overlay が付与されたか、候補・確定・破棄の件数、visibility 遷移などの最小ログです。カメラ画像、空間メッシュ、正確な pose は保存しません。展示の安全確認、遠隔支援の手順、AI が提案する配置案の『確定前プレビュー』と組み合わせれば、誰が何を確定したかを説明しやすくなります。</p>
+          <p class="en-copy">Keep only small interaction receipts, not camera imagery, meshes, or precise poses.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>対応 Android / iOS / ヘッドセットブラウザにおける immersive-ar と DOM Overlay の実装差、Overlay 中の beforexrselect 挙動、Permissions Policy、画面回転・中断復帰時の UI 状態を実機で観察します。overlay 非対応時に同じ確認を安全に 2D UI で出せるかも確認対象です。</p>
+          <p class="en-copy">Watch real browser support, duplicate-input behavior, permissions policy, and interruption recovery.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>対応端末で公開 HTTPS ページを開き、本命の「AR を開始」から四角形が見えたら overlay の「確認して通過」を押してください。XR select の件数が overlay 操作で増えないことを確認します。派生ではまず空間を select して候補を作り、確定か破棄を明示的に選びます。非対応なら開始せず理由を読むだけで構いません。</p>
+          <p class="en-copy">On hardware, verify an overlay press does not add an XR select, then commit or discard a pending select.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>調査: DOM Overlays、Device API、MDN lifecycle/input。設計: XR select と DOM confirmation を二系統化。実装: local AR、WebGL per-view render、optional overlay、visibility gate、終了処理。検証: JSON・JavaScript 構文と生成ページを確認。次: 実機で overlay 付与と interruption を記録し、hit-test 候補に接続します。</p>
+          <p class="en-copy">Research led to two input channels, real AR rendering, cleanup, and an upcoming device check.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>XR の『確定』は、指した瞬間と同じである必要はありません。空間入力は候補をつくり、確認 UI は意図を受け取り、両者を短いレシートで結ぶ。こうすると、機器差や権限差があっても、曖昧な自動実行を避けながら AR・VR・2D の間で同じ対話設計を保てます。</p>
+          <p class="en-copy">Spatial pointing can create a proposal while a separate confirmation captures intent.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidate</span></span></h2>
+          <p>本命 `outputs/2026-12-07_html_dom_overlay_checkpoint_garden.html` を実装しました。何が動くか: 対応実機では immersive-ar、WebGL 描画、任意 DOM Overlay、XR select 計数、終了処理が動きます。次に足すなら hit-test で checkpoint の位置を置きます。派生 `outputs/2026-12-07_html_overlay_intent_gate.html` も実装しました。何が動くか: XR select を保留候補にし、overlay の確定／破棄まで反映しません。次に足すなら anchor 作成前の確認レシートへ接続します。どちらも実機未検証です。</p>
+          <p class="en-copy">Main: AR overlay checkpoint; next add hit-test placement. Derivative: pending XR intent gate; next connect an anchor receipt. Hardware testing is pending.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="../outputs/2026-12-07_html_dom_overlay_checkpoint_garden.html" target="_blank" rel="noreferrer">Today's main sample: DOM Overlay Checkpoint Garden</a></li>
+          
+            <li><a href="../outputs/2026-12-07_html_overlay_intent_gate.html" target="_blank" rel="noreferrer">Today's derivative sample: Overlay Intent Gate</a></li>
+          
+            <li><a href="https://immersive-web.github.io/dom-overlays/" target="_blank" rel="noreferrer">Immersive Web — WebXR DOM Overlays Module</a></li>
+          
+            <li><a href="https://www.w3.org/TR/webxr/" target="_blank" rel="noreferrer">W3C — WebXR Device API</a></li>
+          
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API/Lifecycle" target="_blank" rel="noreferrer">MDN — WebXR application life cycle</a></li>
+          
+            <li><a href="https://github.com/immersive-web/webxr-samples" target="_blank" rel="noreferrer">Immersive Web — official WebXR samples</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-07_html_dom_overlay_checkpoint_garden.html" loading="lazy" allow="xr-spatial-tracking" title="DOM Overlay Checkpoint Garden"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>
