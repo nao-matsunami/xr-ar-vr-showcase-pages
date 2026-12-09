@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-09",
+  "headline": "入力源ごとの fresh ray を小さく可視化する WebXR AR",
+  "headlineEn": "Make each WebXR input source's fresh ray visible in AR",
+  "summary": "WebXR Device API、MDN の入力・ライフサイクル資料、Hit Test Module を参照し、公開 HTTPS で実機 AR を開始できる自作サンプル2本を追加しました。入力源の target ray を frame ごとに読み、select を入力種別つきの最小レシートにします。実機検証は未実施です。",
+  "summaryEn": "Two original HTTPS-ready AR studies render only current input rays and turn fresh selects into minimal source receipts; hardware verification is pending.",
+  "keyTopics": [
+    "WebXR の入力は target ray と select action の組であり、画面タップ、視線、tracked-pointer などで表現が異なる。",
+    "targetRaySpace の pose は XRFrame ごとに取り直すべきで、入力源が消えた後の pose を UI の根拠にしない。",
+    "select event には inputSource と frame があり、入力の種類を明示した小さな操作レシートを作れる。",
+    "immersive-ar は HTTPS、対応機器・ブラウザ、ユーザー操作からの session request を必要とし、非対応時の縮退表示が必要である。"
+  ],
+  "keyTopicsEn": [
+    "WebXR input pairs a target ray with a select action across screen, gaze, and tracked pointers.",
+    "A target-ray pose is fresh per XRFrame and must not survive input loss as UI evidence.",
+    "A select event carries its input source and frame, enough for a small interaction receipt.",
+    "Immersive AR needs HTTPS, device support, and a user-activated session request with a clear fallback."
+  ],
+  "links": [
+    {
+      "label": "Today's main sample: Input Ray Presence Prism",
+      "url": "../outputs/2026-12-09_html_input_ray_presence_prism.html"
+    },
+    {
+      "label": "Today's derivative sample: Input Source Receipt Gate",
+      "url": "../outputs/2026-12-09_html_input_source_receipt_gate.html"
+    },
+    {
+      "label": "W3C — WebXR Device API",
+      "url": "https://www.w3.org/TR/webxr/"
+    },
+    {
+      "label": "MDN — Inputs and input sources",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API/Inputs"
+    },
+    {
+      "label": "MDN — WebXR application life cycle",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API/Lifecycle"
+    },
+    {
+      "label": "Immersive Web — official WebXR samples",
+      "url": "https://github.com/immersive-web/webxr-samples"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "WebXR の入力は単なる click ではなく、どこを指すか（targeting）と、いつ選ぶか（action）の組です。MDN は screen、gaze、tracked-pointer を別の targetRayMode として説明しています。今日の自作カードは外部デモを並べず、その差を入力源の小さなプリズムとレシートに翻訳しました。",
+      "bodyEn": "WebXR separates targeting from action; the originals translate that distinction into a visible ray and a small receipt.",
+      "links": [
+        {
+          "label": "MDN — target ray modes and primary action",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API/Inputs"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命 Presence Prism は、session.inputSources を毎 frame 読み、利用可能な targetRaySpace の pose にだけ青い小さな平面を描きます。派生 Receipt Gate は同じ real AR path の select を targetRayMode / handedness / visible という最小レシートにし、visibility 変化で無効化します。複数入力の優先順位は推測せず、次の設計課題として残しました。",
+      "bodyEn": "The main draws only a current input ray; the derivative emits a minimal, visibility-bounded input receipt."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "開始 button の user gesture 内で immersive-ar と required local を request し、XRWebGLLayer の全 view を描画します。frame ごとに各 XRInputSource の targetRaySpace を local space へ getPose() し、その frame で pose があるときだけ描画します。select でも event.frame から同じ入力源の fresh pose を確認して通知します。visibilitychange と end では pose 参照を消し、WebGL buffer / program を解放します。",
+      "bodyEn": "Request AR during activation, render every view, read each input source per frame, gate select by its event frame, and clean up on visibility/end."
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ",
+      "titleEn": "Sample data potential and combinations",
+      "body": "残すなら targetRayMode、handedness、select の時刻、visibility だけで足ります。カメラ映像、正確な pose、空間メッシュは保存しません。展示では『今は手入力』『今は画面タップ』の説明、業務 UI では確認経路の最小監査、AI 案内では提案を誰がどの入力で確定したかの説明に接続できます。",
+      "bodyEn": "Keep only source category, handedness, select time, and visibility; avoid retaining imagery, precise poses, or meshes."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "screen / gaze / tracked-pointer の実機差、inputSourceschange 時の消失、multiple controller の明示的な primary policy、transient input hit test と plane hit の結び付きを追います。対応端末では、入力源の切替と中断復帰で古いプリズムやレシートが残らないかを確認します。",
+      "bodyEn": "Watch device-specific ray modes, source removal, explicit primary-controller policy, and transient input hit testing."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "対応端末で公開 HTTPS ページを開き、本命で AR を開始してください。画面タップ、コントローラー、または手入力を試し、ray 表示と種別が入力源の有無に追随することを確認します。派生では select 後にレシートを読み、中断・終了で無効化されることを確認します。非対応なら開始せず理由の表示だけを確認してください。",
+      "bodyEn": "On a supported device, verify ray/source changes and that receipt state disappears on interruption or end."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "調査: Device API、MDN input/lifecycle、公式 samples。設計: pose を frame 限定の根拠にし、select と入力源を結ぶ。実装: immersive-ar、per-view WebGL、targetRaySpace、select gate、visibility/end cleanup。次: 複数入力の優先選択と transient-input hit-test に進みます。",
+      "bodyEn": "Research became a frame-scoped ray contract; next is explicit multi-input policy and transient-input hit tests."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "空間 UI では『どこを指したか』と『何を決めたか』を一つの曖昧な click に畳まない方がよいです。ray は現在の向きという観測、select は意図の完了、レシートは両者を短く結ぶ説明になります。入力源の差を隠さないことで、同じ体験を画面・手・コントローラーに無理に均一化せずに済みます。",
+      "bodyEn": "Keeping ray observation, action completion, and receipt distinct preserves device differences without pretending all inputs are identical."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 `outputs/2026-12-09_html_input_ray_presence_prism.html` を実装しました。何が動くか: 実機 immersive-ar で current target ray を WebGL 描画し、fresh select を数えます。次に足すなら複数 input source の明示選択です。派生 `outputs/2026-12-09_html_input_source_receipt_gate.html` も実装しました。何が動くか: fresh select から最小の入力レシートを作り、visibility/end で破棄します。次に足すなら transient hit-test と確定対象の接続です。どちらも実機未検証です。",
+      "bodyEn": "Main: current ray rendering and fresh select count; next add explicit multi-source choice. Derivative: minimal source receipt; next connect transient hit testing. Both await hardware validation."
+    }
+  ]
+}

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>入力源ごとの fresh ray を小さく可視化する WebXR AR | 2026-12-09</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .topic-list {
+      display: grid;
+      gap: 12px;
+      padding-left: 22px;
+      margin: 12px 0 0;
+    }
+
+    .topic-list li span {
+      display: block;
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GD2PHJX65F"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GD2PHJX65F');</script></head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.09</p>
+      <h1>入力源ごとの fresh ray を小さく可視化する WebXR AR</h1>
+      <p class="hero-subtitle">Make each WebXR input source's fresh ray visible in AR</p>
+      <p>WebXR Device API、MDN の入力・ライフサイクル資料、Hit Test Module を参照し、公開 HTTPS で実機 AR を開始できる自作サンプル2本を追加しました。入力源の target ray を frame ごとに読み、select を入力種別つきの最小レシートにします。実機検証は未実施です。</p>
+      <p class="en-copy">Two original HTTPS-ready AR studies render only current input rays and turn fresh selects into minimal source receipts; hardware verification is pending.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-09_html_input_ray_presence_prism.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-08.html">← 2026.12.08</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Input Ray Presence Prism</h3>
+              <p>自作の実機 AR 最小試作。入力源の targetRaySpace を各 XR frame で読み、今ある ray だけを小さな青いプリズムとして描きます。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-09_html_input_ray_presence_prism.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Input Source Receipt Gate</h3>
+              <p>派生試作。select を『誰の、どの target ray から来たか』という小さなレシートにして、visibility が変わった時点で保留操作を消します。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-09_html_input_source_receipt_gate.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+      <section class="detail-block">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+        <ol class="topic-list">
+          
+            <li>
+              <span>WebXR の入力は target ray と select action の組であり、画面タップ、視線、tracked-pointer などで表現が異なる。</span>
+              <span class="en-copy">WebXR input pairs a target ray with a select action across screen, gaze, and tracked pointers.</span>
+            </li>
+          
+            <li>
+              <span>targetRaySpace の pose は XRFrame ごとに取り直すべきで、入力源が消えた後の pose を UI の根拠にしない。</span>
+              <span class="en-copy">A target-ray pose is fresh per XRFrame and must not survive input loss as UI evidence.</span>
+            </li>
+          
+            <li>
+              <span>select event には inputSource と frame があり、入力の種類を明示した小さな操作レシートを作れる。</span>
+              <span class="en-copy">A select event carries its input source and frame, enough for a small interaction receipt.</span>
+            </li>
+          
+            <li>
+              <span>immersive-ar は HTTPS、対応機器・ブラウザ、ユーザー操作からの session request を必要とし、非対応時の縮退表示が必要である。</span>
+              <span class="en-copy">Immersive AR needs HTTPS, device support, and a user-activated session request with a clear fallback.</span>
+            </li>
+          
+        </ol>
+      </section>
+  
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>WebXR の入力は単なる click ではなく、どこを指すか（targeting）と、いつ選ぶか（action）の組です。MDN は screen、gaze、tracked-pointer を別の targetRayMode として説明しています。今日の自作カードは外部デモを並べず、その差を入力源の小さなプリズムとレシートに翻訳しました。</p>
+          <p class="en-copy">WebXR separates targeting from action; the originals translate that distinction into a visible ray and a small receipt.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API/Inputs" target="_blank" rel="noreferrer">MDN — target ray modes and primary action</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction idea</span></span></h2>
+          <p>本命 Presence Prism は、session.inputSources を毎 frame 読み、利用可能な targetRaySpace の pose にだけ青い小さな平面を描きます。派生 Receipt Gate は同じ real AR path の select を targetRayMode / handedness / visible という最小レシートにし、visibility 変化で無効化します。複数入力の優先順位は推測せず、次の設計課題として残しました。</p>
+          <p class="en-copy">The main draws only a current input ray; the derivative emits a minimal, visibility-bounded input receipt.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production note</span></span></h2>
+          <p>開始 button の user gesture 内で immersive-ar と required local を request し、XRWebGLLayer の全 view を描画します。frame ごとに各 XRInputSource の targetRaySpace を local space へ getPose() し、その frame で pose があるときだけ描画します。select でも event.frame から同じ入力源の fresh pose を確認して通知します。visibilitychange と end では pose 参照を消し、WebGL buffer / program を解放します。</p>
+          <p class="en-copy">Request AR during activation, render every view, read each input source per frame, gate select by its event frame, and clean up on visibility/end.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ</span><span class="heading-pair-secondary">Sample data potential and combinations</span></span></h2>
+          <p>残すなら targetRayMode、handedness、select の時刻、visibility だけで足ります。カメラ映像、正確な pose、空間メッシュは保存しません。展示では『今は手入力』『今は画面タップ』の説明、業務 UI では確認経路の最小監査、AI 案内では提案を誰がどの入力で確定したかの説明に接続できます。</p>
+          <p class="en-copy">Keep only source category, handedness, select time, and visibility; avoid retaining imagery, precise poses, or meshes.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>screen / gaze / tracked-pointer の実機差、inputSourceschange 時の消失、multiple controller の明示的な primary policy、transient input hit test と plane hit の結び付きを追います。対応端末では、入力源の切替と中断復帰で古いプリズムやレシートが残らないかを確認します。</p>
+          <p class="en-copy">Watch device-specific ray modes, source removal, explicit primary-controller policy, and transient input hit testing.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>対応端末で公開 HTTPS ページを開き、本命で AR を開始してください。画面タップ、コントローラー、または手入力を試し、ray 表示と種別が入力源の有無に追随することを確認します。派生では select 後にレシートを読み、中断・終了で無効化されることを確認します。非対応なら開始せず理由の表示だけを確認してください。</p>
+          <p class="en-copy">On a supported device, verify ray/source changes and that receipt state disappears on interruption or end.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>調査: Device API、MDN input/lifecycle、公式 samples。設計: pose を frame 限定の根拠にし、select と入力源を結ぶ。実装: immersive-ar、per-view WebGL、targetRaySpace、select gate、visibility/end cleanup。次: 複数入力の優先選択と transient-input hit-test に進みます。</p>
+          <p class="en-copy">Research became a frame-scoped ray contract; next is explicit multi-input policy and transient-input hit tests.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>空間 UI では『どこを指したか』と『何を決めたか』を一つの曖昧な click に畳まない方がよいです。ray は現在の向きという観測、select は意図の完了、レシートは両者を短く結ぶ説明になります。入力源の差を隠さないことで、同じ体験を画面・手・コントローラーに無理に均一化せずに済みます。</p>
+          <p class="en-copy">Keeping ray observation, action completion, and receipt distinct preserves device differences without pretending all inputs are identical.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidate</span></span></h2>
+          <p>本命 `outputs/2026-12-09_html_input_ray_presence_prism.html` を実装しました。何が動くか: 実機 immersive-ar で current target ray を WebGL 描画し、fresh select を数えます。次に足すなら複数 input source の明示選択です。派生 `outputs/2026-12-09_html_input_source_receipt_gate.html` も実装しました。何が動くか: fresh select から最小の入力レシートを作り、visibility/end で破棄します。次に足すなら transient hit-test と確定対象の接続です。どちらも実機未検証です。</p>
+          <p class="en-copy">Main: current ray rendering and fresh select count; next add explicit multi-source choice. Derivative: minimal source receipt; next connect transient hit testing. Both await hardware validation.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="../outputs/2026-12-09_html_input_ray_presence_prism.html" target="_blank" rel="noreferrer">Today's main sample: Input Ray Presence Prism</a></li>
+          
+            <li><a href="../outputs/2026-12-09_html_input_source_receipt_gate.html" target="_blank" rel="noreferrer">Today's derivative sample: Input Source Receipt Gate</a></li>
+          
+            <li><a href="https://www.w3.org/TR/webxr/" target="_blank" rel="noreferrer">W3C — WebXR Device API</a></li>
+          
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API/Inputs" target="_blank" rel="noreferrer">MDN — Inputs and input sources</a></li>
+          
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API/Lifecycle" target="_blank" rel="noreferrer">MDN — WebXR application life cycle</a></li>
+          
+            <li><a href="https://github.com/immersive-web/webxr-samples" target="_blank" rel="noreferrer">Immersive Web — official WebXR samples</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-09_html_input_ray_presence_prism.html" loading="lazy" allow="xr-spatial-tracking" title="Input Ray Presence Prism"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>
