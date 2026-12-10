@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-10",
+  "headline": "一瞬だけ現れる入力を frame 内の hit と結ぶ WebXR AR",
+  "headlineEn": "Bind transient input to a same-frame WebXR AR hit",
+  "summary": "WebXR Device API と Hit Test Module の一次情報を参照し、公開 HTTPS で実機 AR を開始できる自作サンプル2本を追加しました。画面タップなどの transient input を、その input が生きる同じ XRFrame の plane hit にだけ結び付けます。実機検証は未実施です。",
+  "summaryEn": "Two original HTTPS-ready AR studies bind transient input only to same-frame plane hits; hardware verification is pending.",
+  "keyTopics": [
+    "transient input source は操作中だけ存在し、通常の session.inputSources に残る前提で扱えない。",
+    "requestHitTestSourceForTransientInput() は profile に一致する transient input ごとの hit 結果を XRFrame から返す。",
+    "hit-test は HTTPS と xr-spatial-tracking を要し、immersive-ar で native hit test が使える機器だけが対象になる。",
+    "XRTransientInputHitTestSource は明示的に cancel() し、visibility 変化や session end で候補・レシートを破棄する。"
+  ],
+  "keyTopicsEn": [
+    "Transient input exists only for an action and cannot be treated as a persistent input source.",
+    "Transient hit tests return hits per matching input source from the current XRFrame.",
+    "Hit testing needs HTTPS, spatial-tracking policy, and native AR support.",
+    "Cancel subscriptions and discard candidates/receipts on visibility change or session end."
+  ],
+  "links": [
+    {
+      "label": "Today's main sample: Transient Hit Echo Garden",
+      "url": "../outputs/2026-12-10_html_transient_hit_echo_garden.html"
+    },
+    {
+      "label": "Today's derivative sample: Transient Commit Window",
+      "url": "../outputs/2026-12-10_html_transient_commit_window.html"
+    },
+    {
+      "label": "W3C — WebXR Hit Test Module",
+      "url": "https://www.w3.org/TR/webxr-hit-test/"
+    },
+    {
+      "label": "W3C — WebXR Device API / transient input",
+      "url": "https://www.w3.org/TR/webxr/"
+    },
+    {
+      "label": "MDN — XRTransientInputHitTestSource",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/XRTransientInputHitTestSource"
+    },
+    {
+      "label": "Immersive Web — official WebXR samples",
+      "url": "https://github.com/immersive-web/webxr-samples"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "W3C は transient input を、操作のあいだだけ意味を持つ入力として定義しています。Hit Test Module はこの短い入力ごとに hit を取得できます。今日の自作カードは外部デモを並べず、タップの瞬間にだけ空間の根拠が立つという性質を、標識と短い receipt として可視化します。",
+      "bodyEn": "The originals turn the short lifetime of a transient action into a visible, frame-bounded spatial receipt.",
+      "links": [
+        {
+          "label": "W3C — transient input",
+          "url": "https://www.w3.org/TR/webxr/#transient-input-sources"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命 Echo Garden は generic-touchscreen の transient hit を current frame にだけ緑の標識で描きます。派生 Commit Window は同じ AR path を使い、select event の frame に一致する hit があるときだけ receipt を出します。hit が一度見えただけで自動確定しないため、入力の寿命と空間候補の寿命を混同しません。",
+      "bodyEn": "The main echoes a current hit; the derivative issues a receipt only when the select event carries the matching fresh hit."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "user gesture 内で immersive-ar を required local / hit-test として request し、generic-touchscreen 用の requestHitTestSourceForTransientInput() を作ります。各 frame で getHitTestResultsForTransientInput() を読み、XRTransientInputHitTestResult の getPose(local) があるときだけ全 view に WebGL 描画します。select event も event.frame で同じ結果を読み、visibilitychange / end では candidate を消し、subscription.cancel() と WebGL resource の解放を行います。",
+      "bodyEn": "Create a transient hit source during activation, render only frame-local poses for every view, and gate receipt creation with event.frame before cancellation and cleanup."
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ",
+      "titleEn": "Sample data potential and combinations",
+      "body": "保存するなら入力 profile、targetRayMode、receipt の時刻、visibility 状態だけで足ります。カメラ映像、正確な pose、平面形状は保存しません。展示の一回限りの置き場所確認、業務画面の短い確定履歴、案内 UI の『このタップで候補を選んだ』説明に接続できます。",
+      "bodyEn": "Keep only minimal input category and receipt state; do not retain imagery, precise poses, or plane geometry."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "端末ごとの generic-touchscreen / transient-pointer profile 差、transient result の複数候補、DOM Overlay 上の beforexrselect による抑制、hit の plane / point / mesh 差を追います。実機では開始・タップ・中断復帰・終了の各段階で古い標識や receipt が残らないかを確認します。",
+      "bodyEn": "Watch profile variance, multiple transient results, DOM Overlay suppression, and plane/point/mesh differences."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "対応スマホと対応ブラウザで公開 HTTPS ページを開き、本命で AR を開始して空間を見ながら画面をタップしてください。標識と select 数がその操作にだけ対応することを確認します。派生では receipt が出た後に中断または終了し、表示が消えることを確認します。非対応の場合は開始せず理由が読めることだけを確認してください。",
+      "bodyEn": "On compatible hardware, tap after an AR hit and verify no marker or receipt outlives interruption or end."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "調査: Device API、Hit Test Module、MDN。設計: transient source と hit pose を frame 限定の根拠にする。実装: immersive-ar、per-view WebGL、transient hit subscription、select gate、visibility/end cleanup。次: 複数候補をユーザーが選ぶ明示 UI と DOM Overlay の競合処理です。",
+      "bodyEn": "Research became a frame-bounded transient contract; next is explicit multi-result choice and DOM Overlay arbitration."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "短い入力は情報が少ないのではなく、寿命が短いからこそ説明を短く閉じる必要があります。空間 candidate を常設状態へ昇格させる前に、入力と hit が同じ瞬間にあったかを確認すると、画面タップの便利さと空間 UI の誠実さを両立できます。",
+      "bodyEn": "Transient input needs a short, closed explanation: prove input and spatial evidence coexisted before promoting it to durable state."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 `outputs/2026-12-10_html_transient_hit_echo_garden.html` を実装しました。何が動くか: 実機 immersive-ar で transient input ごとの current plane hit を WebGL 描画し、fresh select を数えます。次に足すなら複数 hit の明示選択です。派生 `outputs/2026-12-10_html_transient_commit_window.html` も実装しました。何が動くか: event frame に一致する hit だけから input receipt を発行し、中断・終了で破棄します。次に足すなら DOM Overlay の confirm / discard です。どちらも実機未検証です。",
+      "bodyEn": "Main: frame-current transient hit rendering; next add explicit choice. Derivative: same-frame hit receipt; next add DOM Overlay confirmation. Both await hardware validation."
+    }
+  ]
+}

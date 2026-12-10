@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一瞬だけ現れる入力を frame 内の hit と結ぶ WebXR AR | 2026-12-10</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .topic-list {
+      display: grid;
+      gap: 12px;
+      padding-left: 22px;
+      margin: 12px 0 0;
+    }
+
+    .topic-list li span {
+      display: block;
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GD2PHJX65F"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GD2PHJX65F');</script></head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.10</p>
+      <h1>一瞬だけ現れる入力を frame 内の hit と結ぶ WebXR AR</h1>
+      <p class="hero-subtitle">Bind transient input to a same-frame WebXR AR hit</p>
+      <p>WebXR Device API と Hit Test Module の一次情報を参照し、公開 HTTPS で実機 AR を開始できる自作サンプル2本を追加しました。画面タップなどの transient input を、その input が生きる同じ XRFrame の plane hit にだけ結び付けます。実機検証は未実施です。</p>
+      <p class="en-copy">Two original HTTPS-ready AR studies bind transient input only to same-frame plane hits; hardware verification is pending.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-10_html_transient_hit_echo_garden.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-09.html">← 2026.12.09</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Transient Hit Echo Garden</h3>
+              <p>自作の実機 AR 最小試作。画面タップのように操作中だけ現れる input source と、その frame の plane hit を小さな緑の標識として描きます。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-10_html_transient_hit_echo_garden.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Transient Commit Window</h3>
+              <p>派生試作。transient input の hit を表示するだけで確定とはせず、select event の frame でも一致した hit があるときだけ短い receipt にします。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-10_html_transient_commit_window.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+      <section class="detail-block">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+        <ol class="topic-list">
+          
+            <li>
+              <span>transient input source は操作中だけ存在し、通常の session.inputSources に残る前提で扱えない。</span>
+              <span class="en-copy">Transient input exists only for an action and cannot be treated as a persistent input source.</span>
+            </li>
+          
+            <li>
+              <span>requestHitTestSourceForTransientInput() は profile に一致する transient input ごとの hit 結果を XRFrame から返す。</span>
+              <span class="en-copy">Transient hit tests return hits per matching input source from the current XRFrame.</span>
+            </li>
+          
+            <li>
+              <span>hit-test は HTTPS と xr-spatial-tracking を要し、immersive-ar で native hit test が使える機器だけが対象になる。</span>
+              <span class="en-copy">Hit testing needs HTTPS, spatial-tracking policy, and native AR support.</span>
+            </li>
+          
+            <li>
+              <span>XRTransientInputHitTestSource は明示的に cancel() し、visibility 変化や session end で候補・レシートを破棄する。</span>
+              <span class="en-copy">Cancel subscriptions and discard candidates/receipts on visibility change or session end.</span>
+            </li>
+          
+        </ol>
+      </section>
+  
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>W3C は transient input を、操作のあいだだけ意味を持つ入力として定義しています。Hit Test Module はこの短い入力ごとに hit を取得できます。今日の自作カードは外部デモを並べず、タップの瞬間にだけ空間の根拠が立つという性質を、標識と短い receipt として可視化します。</p>
+          <p class="en-copy">The originals turn the short lifetime of a transient action into a visible, frame-bounded spatial receipt.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://www.w3.org/TR/webxr/#transient-input-sources" target="_blank" rel="noreferrer">W3C — transient input</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction idea</span></span></h2>
+          <p>本命 Echo Garden は generic-touchscreen の transient hit を current frame にだけ緑の標識で描きます。派生 Commit Window は同じ AR path を使い、select event の frame に一致する hit があるときだけ receipt を出します。hit が一度見えただけで自動確定しないため、入力の寿命と空間候補の寿命を混同しません。</p>
+          <p class="en-copy">The main echoes a current hit; the derivative issues a receipt only when the select event carries the matching fresh hit.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production note</span></span></h2>
+          <p>user gesture 内で immersive-ar を required local / hit-test として request し、generic-touchscreen 用の requestHitTestSourceForTransientInput() を作ります。各 frame で getHitTestResultsForTransientInput() を読み、XRTransientInputHitTestResult の getPose(local) があるときだけ全 view に WebGL 描画します。select event も event.frame で同じ結果を読み、visibilitychange / end では candidate を消し、subscription.cancel() と WebGL resource の解放を行います。</p>
+          <p class="en-copy">Create a transient hit source during activation, render only frame-local poses for every view, and gate receipt creation with event.frame before cancellation and cleanup.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ</span><span class="heading-pair-secondary">Sample data potential and combinations</span></span></h2>
+          <p>保存するなら入力 profile、targetRayMode、receipt の時刻、visibility 状態だけで足ります。カメラ映像、正確な pose、平面形状は保存しません。展示の一回限りの置き場所確認、業務画面の短い確定履歴、案内 UI の『このタップで候補を選んだ』説明に接続できます。</p>
+          <p class="en-copy">Keep only minimal input category and receipt state; do not retain imagery, precise poses, or plane geometry.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>端末ごとの generic-touchscreen / transient-pointer profile 差、transient result の複数候補、DOM Overlay 上の beforexrselect による抑制、hit の plane / point / mesh 差を追います。実機では開始・タップ・中断復帰・終了の各段階で古い標識や receipt が残らないかを確認します。</p>
+          <p class="en-copy">Watch profile variance, multiple transient results, DOM Overlay suppression, and plane/point/mesh differences.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>対応スマホと対応ブラウザで公開 HTTPS ページを開き、本命で AR を開始して空間を見ながら画面をタップしてください。標識と select 数がその操作にだけ対応することを確認します。派生では receipt が出た後に中断または終了し、表示が消えることを確認します。非対応の場合は開始せず理由が読めることだけを確認してください。</p>
+          <p class="en-copy">On compatible hardware, tap after an AR hit and verify no marker or receipt outlives interruption or end.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>調査: Device API、Hit Test Module、MDN。設計: transient source と hit pose を frame 限定の根拠にする。実装: immersive-ar、per-view WebGL、transient hit subscription、select gate、visibility/end cleanup。次: 複数候補をユーザーが選ぶ明示 UI と DOM Overlay の競合処理です。</p>
+          <p class="en-copy">Research became a frame-bounded transient contract; next is explicit multi-result choice and DOM Overlay arbitration.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>短い入力は情報が少ないのではなく、寿命が短いからこそ説明を短く閉じる必要があります。空間 candidate を常設状態へ昇格させる前に、入力と hit が同じ瞬間にあったかを確認すると、画面タップの便利さと空間 UI の誠実さを両立できます。</p>
+          <p class="en-copy">Transient input needs a short, closed explanation: prove input and spatial evidence coexisted before promoting it to durable state.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidate</span></span></h2>
+          <p>本命 `outputs/2026-12-10_html_transient_hit_echo_garden.html` を実装しました。何が動くか: 実機 immersive-ar で transient input ごとの current plane hit を WebGL 描画し、fresh select を数えます。次に足すなら複数 hit の明示選択です。派生 `outputs/2026-12-10_html_transient_commit_window.html` も実装しました。何が動くか: event frame に一致する hit だけから input receipt を発行し、中断・終了で破棄します。次に足すなら DOM Overlay の confirm / discard です。どちらも実機未検証です。</p>
+          <p class="en-copy">Main: frame-current transient hit rendering; next add explicit choice. Derivative: same-frame hit receipt; next add DOM Overlay confirmation. Both await hardware validation.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="../outputs/2026-12-10_html_transient_hit_echo_garden.html" target="_blank" rel="noreferrer">Today's main sample: Transient Hit Echo Garden</a></li>
+          
+            <li><a href="../outputs/2026-12-10_html_transient_commit_window.html" target="_blank" rel="noreferrer">Today's derivative sample: Transient Commit Window</a></li>
+          
+            <li><a href="https://www.w3.org/TR/webxr-hit-test/" target="_blank" rel="noreferrer">W3C — WebXR Hit Test Module</a></li>
+          
+            <li><a href="https://www.w3.org/TR/webxr/" target="_blank" rel="noreferrer">W3C — WebXR Device API / transient input</a></li>
+          
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/XRTransientInputHitTestSource" target="_blank" rel="noreferrer">MDN — XRTransientInputHitTestSource</a></li>
+          
+            <li><a href="https://github.com/immersive-web/webxr-samples" target="_blank" rel="noreferrer">Immersive Web — official WebXR samples</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-10_html_transient_hit_echo_garden.html" loading="lazy" allow="xr-spatial-tracking" title="Transient Hit Echo Garden"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>
