@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>当フレームの深度だけで距離を示す WebXR AR | 2026-12-11</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .topic-list {
+      display: grid;
+      gap: 12px;
+      padding-left: 22px;
+      margin: 12px 0 0;
+    }
+
+    .topic-list li span {
+      display: block;
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GD2PHJX65F"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GD2PHJX65F');</script></head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.11</p>
+      <h1>当フレームの深度だけで距離を示す WebXR AR</h1>
+      <p class="hero-subtitle">Show distance with frame-local WebXR depth</p>
+      <p>WebXR Depth Sensing Module の一次情報を参照し、公開 HTTPS で開始できる自作 AR 試作2本を追加しました。CPU 最適化された当フレームの中心深度だけを読み、深度画像や座標を保存しません。実機検証は未実施です。</p>
+      <p class="en-copy">Two original HTTPS-ready AR studies read only frame-local CPU depth; hardware verification is pending.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-11_html_depth_distance_lantern.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-10.html">← 2026.12.10</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Depth Distance Lantern</h3>
+              <p>自作の実機 AR 試作。深度センサーの画面中央値を当フレーム内だけ読み、距離が取れる間だけ青いランタンを描きます。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-11_html_depth_distance_lantern.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Depth Near-field Commit Gate</h3>
+              <p>派生試作。select は、同じ frame の中央深度が 0.60 m 以上で見えているときだけ receipt に変えます。過去の距離値では確定しません。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-11_html_depth_nearfield_commit_gate.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+      <section class="detail-block">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+        <ol class="topic-list">
+          
+            <li>
+              <span>depth-sensing は immersive session で明示的に要求し、usagePreference と dataFormatPreference を同時に渡す。</span>
+              <span class="en-copy">Depth sensing requires an explicit session request with usage and format preferences.</span>
+            </li>
+          
+            <li>
+              <span>XRCPUDepthInformation の getDepthInMeters() は中心距離を読めるが、0 は無効・不明な深度として扱う。</span>
+              <span class="en-copy">CPU depth is useful only when a nonzero meter value is available.</span>
+            </li>
+          
+            <li>
+              <span>matchDepthView を true にすると、対応 UA は現在の XRView に合う深度を返すべきである。</span>
+              <span class="en-copy">matchDepthView asks for depth aligned to the current XRView.</span>
+            </li>
+          
+            <li>
+              <span>Depth Sensing は HTTPS と xr-spatial-tracking を要する実験的機能で、対応端末・ブラウザは限定される。</span>
+              <span class="en-copy">Depth sensing is experimental and needs HTTPS plus spatial-tracking permission.</span>
+            </li>
+          
+        </ol>
+      </section>
+  
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>Depth Sensing Module は実空間までの距離を XR frame で取得できるようにします。自作の2本は外部デモを並べず、画面中央の一値を当フレームだけに限定して、空間理解が十分なときだけ表示や操作に使う最小の態度を可視化します。</p>
+          <p class="en-copy">The originals make a single, frame-local depth value visible instead of retaining a depth map.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://www.w3.org/TR/webxr-depth-sensing-1/" target="_blank" rel="noreferrer">W3C — Depth Sensing initialization and interpretation</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction idea</span></span></h2>
+          <p>本命 Distance Lantern は current XRFrame の中心深度が取得できる間だけ距離とランタンを描きます。派生 Near-field Commit Gate は同じ実機 AR 経路で、select event と同じ frame の深度が 0.60 m 以上なら receipt を発行し、近距離・不明・過去値からは確定しません。</p>
+          <p class="en-copy">The main shows a fresh distance; the derivative issues a receipt only for a sufficiently distant depth in the select frame.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production note</span></span></h2>
+          <p>user gesture 内で immersive-ar を required local / depth-sensing として request し、CPU 最適化と luminance-alpha / float32 の希望を渡します。各 XRFrame で各 XRView の getDepthInformation(view) を試し、getDepthInMeters() が返す正の値だけを採用します。全 view に WebGL で最小形状を描き、visibilitychange と end で値を無効化し WebGL resource を解放します。機種により request 自体が NotSupportedError になるので、optional feature と偽って成功扱いにはしません。</p>
+          <p class="en-copy">Require depth sensing, accept only positive current-frame CPU depth, render per view, and clean up on visibility changes and end.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ</span><span class="heading-pair-secondary">Sample data potential and combinations</span></span></h2>
+          <p>記録するなら深度の有無、丸めた距離帯、gate の結果、session の usage / format だけで足ります。深度画像、カメラ映像、正確な空間座標は保存しません。展示では近づき過ぎの注意、業務 AR では安全距離の案内、音響では距離帯だけで変わる音量や粒子表現と組み合わせられます。</p>
+          <p class="en-copy">Persist only coarse availability and gate state, not imagery or precise spatial data; pair it with safety guidance or distance-band audio.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>CPU / GPU optimized の実装差、raw / smooth の選択結果、matchDepthView が false の再投影要件、深度の穴と低信頼値、XRWebGLBinding による GPU texture 表示を追います。実機では start、深度の有無、select、visibility 変化、終了後に古い値が残らないかを確認します。</p>
+          <p class="en-copy">Watch CPU/GPU behavior, raw/smooth choices, reprojection, invalid depth, and cleanup on real hardware.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>対応する深度センサー搭載端末とブラウザで公開 HTTPS ページを開き、本命で AR を開始してください。壁・机・空間へ向けたときに値と印が現れ、追えない場所では未取得へ戻ることを確認します。派生では遠い面と近い面で select し、0.60 m の gate が receipt を正しく抑制するか試します。非対応時はセッションを開始せず理由が読めることを確認してください。</p>
+          <p class="en-copy">Verify that valid depth appears only when available and that the near-field gate suppresses receipts.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>調査: Depth Sensing Module、Device API、公式 proposal sample。設計: 深度を frame 限定の根拠にする。実装: required depth-sensing、CPU depth meter、per-view WebGL、select gate、visibility/end cleanup。次: 深度座標変換を用いた低解像度の遮蔽表示と GPU optimized 経路の切替です。</p>
+          <p class="en-copy">Research became a frame-local depth contract; next is low-resolution occlusion and a GPU path.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>深度は現実の完全なモデルではなく、その瞬間に runtime が返せる距離の観測です。値がない時間を補間して常に見えているようにするより、不明を不明のまま扱うほうが、AR の安全性と操作の説明可能性を保てます。</p>
+          <p class="en-copy">Depth is an observation, not a durable world model; honest absence is safer than invented continuity.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidate</span></span></h2>
+          <p>本命 `outputs/2026-12-11_html_depth_distance_lantern.html` を実装しました。何が動くか: 実機 immersive-ar で frame-local CPU depth を読み、取得中だけ距離表示と WebGL ランタンを描きます。次に足すなら深度に応じて virtual object を隠す低解像度 occlusion です。派生 `outputs/2026-12-11_html_depth_nearfield_commit_gate.html` も実装しました。何が動くか: 同じ select frame の深度が 0.60 m 以上なら receipt を発行します。次に足すなら閾値を DOM Overlay で明示的に選ぶ UI です。どちらも実機未検証です。</p>
+          <p class="en-copy">Main: current CPU-depth lantern; next add low-resolution occlusion. Derivative: same-frame near-field gate; next add explicit threshold UI. Both await hardware validation.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="../outputs/2026-12-11_html_depth_distance_lantern.html" target="_blank" rel="noreferrer">Today's main sample: Depth Distance Lantern</a></li>
+          
+            <li><a href="../outputs/2026-12-11_html_depth_nearfield_commit_gate.html" target="_blank" rel="noreferrer">Today's derivative sample: Depth Near-field Commit Gate</a></li>
+          
+            <li><a href="https://www.w3.org/TR/webxr-depth-sensing-1/" target="_blank" rel="noreferrer">W3C — WebXR Depth Sensing Module</a></li>
+          
+            <li><a href="https://www.w3.org/TR/webxr/" target="_blank" rel="noreferrer">W3C — WebXR Device API</a></li>
+          
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/XRDepthInformation/rawValueToMeters" target="_blank" rel="noreferrer">MDN — XRDepthInformation.rawValueToMeters</a></li>
+          
+            <li><a href="https://immersive-web.github.io/webxr-samples/proposals/index.html" target="_blank" rel="noreferrer">Immersive Web — official depth-sensing samples</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-11_html_depth_distance_lantern.html" loading="lazy" allow="xr-spatial-tracking" title="Depth Distance Lantern"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

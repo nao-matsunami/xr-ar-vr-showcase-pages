@@ -110,7 +110,11 @@ async function main() {
     await run("git", ["clone", "https://github.com/nao-matsunami/xr-ar-vr-showcase-pages.git", targetDir], sourceDir);
   }
 
-  await run("node", ["scripts/build-gallery.mjs"], sourceDir);
+  if (process.env.SKIP_GALLERY_BUILD !== "1") {
+    await run("node", ["scripts/build-gallery.mjs"], sourceDir);
+  } else {
+    console.log("Skipping gallery build; caller already generated pages.");
+  }
   await copyProject();
   await run("git", ["add", "."], targetDir);
 

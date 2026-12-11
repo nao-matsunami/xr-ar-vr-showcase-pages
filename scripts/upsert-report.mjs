@@ -151,7 +151,11 @@ async function main() {
   await fs.writeFile(targetPath, `${JSON.stringify(report, null, 2)}\n`, "utf8");
   console.log(`Saved report: ${targetPath}`);
 
-  await run("node", ["scripts/build-gallery.mjs"], rootDir);
+  if (process.env.SKIP_GALLERY_BUILD !== "1") {
+    await run("node", ["scripts/build-gallery.mjs"], rootDir);
+  } else {
+    console.log("Skipping gallery build; caller already generated pages.");
+  }
 
   if (options.publish) {
     await run("node", ["scripts/publish-pages.mjs"], rootDir);

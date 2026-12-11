@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-11",
+  "headline": "当フレームの深度だけで距離を示す WebXR AR",
+  "headlineEn": "Show distance with frame-local WebXR depth",
+  "summary": "WebXR Depth Sensing Module の一次情報を参照し、公開 HTTPS で開始できる自作 AR 試作2本を追加しました。CPU 最適化された当フレームの中心深度だけを読み、深度画像や座標を保存しません。実機検証は未実施です。",
+  "summaryEn": "Two original HTTPS-ready AR studies read only frame-local CPU depth; hardware verification is pending.",
+  "keyTopics": [
+    "depth-sensing は immersive session で明示的に要求し、usagePreference と dataFormatPreference を同時に渡す。",
+    "XRCPUDepthInformation の getDepthInMeters() は中心距離を読めるが、0 は無効・不明な深度として扱う。",
+    "matchDepthView を true にすると、対応 UA は現在の XRView に合う深度を返すべきである。",
+    "Depth Sensing は HTTPS と xr-spatial-tracking を要する実験的機能で、対応端末・ブラウザは限定される。"
+  ],
+  "keyTopicsEn": [
+    "Depth sensing requires an explicit session request with usage and format preferences.",
+    "CPU depth is useful only when a nonzero meter value is available.",
+    "matchDepthView asks for depth aligned to the current XRView.",
+    "Depth sensing is experimental and needs HTTPS plus spatial-tracking permission."
+  ],
+  "links": [
+    {
+      "label": "Today's main sample: Depth Distance Lantern",
+      "url": "../outputs/2026-12-11_html_depth_distance_lantern.html"
+    },
+    {
+      "label": "Today's derivative sample: Depth Near-field Commit Gate",
+      "url": "../outputs/2026-12-11_html_depth_nearfield_commit_gate.html"
+    },
+    {
+      "label": "W3C — WebXR Depth Sensing Module",
+      "url": "https://www.w3.org/TR/webxr-depth-sensing-1/"
+    },
+    {
+      "label": "W3C — WebXR Device API",
+      "url": "https://www.w3.org/TR/webxr/"
+    },
+    {
+      "label": "MDN — XRDepthInformation.rawValueToMeters",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/XRDepthInformation/rawValueToMeters"
+    },
+    {
+      "label": "Immersive Web — official depth-sensing samples",
+      "url": "https://immersive-web.github.io/webxr-samples/proposals/index.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "Depth Sensing Module は実空間までの距離を XR frame で取得できるようにします。自作の2本は外部デモを並べず、画面中央の一値を当フレームだけに限定して、空間理解が十分なときだけ表示や操作に使う最小の態度を可視化します。",
+      "bodyEn": "The originals make a single, frame-local depth value visible instead of retaining a depth map.",
+      "links": [
+        {
+          "label": "W3C — Depth Sensing initialization and interpretation",
+          "url": "https://www.w3.org/TR/webxr-depth-sensing-1/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命 Distance Lantern は current XRFrame の中心深度が取得できる間だけ距離とランタンを描きます。派生 Near-field Commit Gate は同じ実機 AR 経路で、select event と同じ frame の深度が 0.60 m 以上なら receipt を発行し、近距離・不明・過去値からは確定しません。",
+      "bodyEn": "The main shows a fresh distance; the derivative issues a receipt only for a sufficiently distant depth in the select frame."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "user gesture 内で immersive-ar を required local / depth-sensing として request し、CPU 最適化と luminance-alpha / float32 の希望を渡します。各 XRFrame で各 XRView の getDepthInformation(view) を試し、getDepthInMeters() が返す正の値だけを採用します。全 view に WebGL で最小形状を描き、visibilitychange と end で値を無効化し WebGL resource を解放します。機種により request 自体が NotSupportedError になるので、optional feature と偽って成功扱いにはしません。",
+      "bodyEn": "Require depth sensing, accept only positive current-frame CPU depth, render per view, and clean up on visibility changes and end."
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ",
+      "titleEn": "Sample data potential and combinations",
+      "body": "記録するなら深度の有無、丸めた距離帯、gate の結果、session の usage / format だけで足ります。深度画像、カメラ映像、正確な空間座標は保存しません。展示では近づき過ぎの注意、業務 AR では安全距離の案内、音響では距離帯だけで変わる音量や粒子表現と組み合わせられます。",
+      "bodyEn": "Persist only coarse availability and gate state, not imagery or precise spatial data; pair it with safety guidance or distance-band audio."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "CPU / GPU optimized の実装差、raw / smooth の選択結果、matchDepthView が false の再投影要件、深度の穴と低信頼値、XRWebGLBinding による GPU texture 表示を追います。実機では start、深度の有無、select、visibility 変化、終了後に古い値が残らないかを確認します。",
+      "bodyEn": "Watch CPU/GPU behavior, raw/smooth choices, reprojection, invalid depth, and cleanup on real hardware."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "対応する深度センサー搭載端末とブラウザで公開 HTTPS ページを開き、本命で AR を開始してください。壁・机・空間へ向けたときに値と印が現れ、追えない場所では未取得へ戻ることを確認します。派生では遠い面と近い面で select し、0.60 m の gate が receipt を正しく抑制するか試します。非対応時はセッションを開始せず理由が読めることを確認してください。",
+      "bodyEn": "Verify that valid depth appears only when available and that the near-field gate suppresses receipts."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "調査: Depth Sensing Module、Device API、公式 proposal sample。設計: 深度を frame 限定の根拠にする。実装: required depth-sensing、CPU depth meter、per-view WebGL、select gate、visibility/end cleanup。次: 深度座標変換を用いた低解像度の遮蔽表示と GPU optimized 経路の切替です。",
+      "bodyEn": "Research became a frame-local depth contract; next is low-resolution occlusion and a GPU path."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "深度は現実の完全なモデルではなく、その瞬間に runtime が返せる距離の観測です。値がない時間を補間して常に見えているようにするより、不明を不明のまま扱うほうが、AR の安全性と操作の説明可能性を保てます。",
+      "bodyEn": "Depth is an observation, not a durable world model; honest absence is safer than invented continuity."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 `outputs/2026-12-11_html_depth_distance_lantern.html` を実装しました。何が動くか: 実機 immersive-ar で frame-local CPU depth を読み、取得中だけ距離表示と WebGL ランタンを描きます。次に足すなら深度に応じて virtual object を隠す低解像度 occlusion です。派生 `outputs/2026-12-11_html_depth_nearfield_commit_gate.html` も実装しました。何が動くか: 同じ select frame の深度が 0.60 m 以上なら receipt を発行します。次に足すなら閾値を DOM Overlay で明示的に選ぶ UI です。どちらも実機未検証です。",
+      "bodyEn": "Main: current CPU-depth lantern; next add low-resolution occlusion. Derivative: same-frame near-field gate; next add explicit threshold UI. Both await hardware validation."
+    }
+  ]
+}
