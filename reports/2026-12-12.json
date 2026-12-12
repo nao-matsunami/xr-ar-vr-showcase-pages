@@ -2,7 +2,7 @@
   "date": "2026-12-12",
   "headline": "現在フレームだけで扱う WebXR メッシュ検出 AR",
   "headlineEn": "Frame-local WebXR mesh detection AR",
-  "summary": "WebXR Mesh Detection Module の一次情報を参照し、公開 HTTPS から開始できる自作 AR 試作2本を追加しました。検出メッシュは当フレームだけで可視化・判定し、頂点、座標、映像は保存しません。実機検証は未実施です。 両ページにスマホ用の架空の空間シミュレーションを追加しました。 Pixel 7向けに、メッシュ検出とは別の平面ヒットテストARモードを追加しました。実機未検証です。",
+  "summary": "WebXR Mesh Detection Module の一次情報を参照し、公開 HTTPS から開始できる自作 AR 試作2本を追加しました。検出メッシュは当フレームだけで可視化・判定し、頂点、座標、映像は保存しません。実機検証は未実施です。 両ページにスマホ用の架空の空間シミュレーションを追加しました。 Pixel 7向けに、メッシュ検出とは別の平面ヒットテストARモードを追加しました。実機未検証です。 iPhone用にAR Quick Lookで配置できる3Dモデルも追加しました。iPhone実機未検証です。",
   "summaryEn": "Two original HTTPS-ready AR studies use current-frame mesh presence only; hardware verification is pending.",
   "keyTopics": [
     "mesh-detection は immersive-ar セッションで明示的に要求する機能で、inline XR では利用できない。",
@@ -86,7 +86,7 @@
     {
       "title": "試すならこれ",
       "titleEn": "If you try one thing",
-      "body": "対応する空間メッシュ機能付き端末・ブラウザで公開 HTTPS ページを開き、本命で AR を開始してください。部屋をゆっくりスキャンして marker と件数が出ること、認識が消えたら過去の印を残さないことを確認します。派生では marker が存在する間に select し、receipt が表示され、表示切替か終了で消えることを試します。非対応時はセッションを始めず理由が読めることも確認します。 スマホ用プレビューでは、カメラを使わず「スキャン」「見失う」で架空のメッシュを操作できます。派生は「選択」でレシートの発行条件も確認できます。実機ARとは別のシミュレーションです。 Pixel 7のChromeでは「平面ARを開始（Pixel 7）」を押し、カメラを許可して床や机に向けます。派生は印が現れたら画面タップで確定色に切り替えます。これはメッシュ検出ではなく平面ヒットテストです。HTTPS、WebXR immersive-ar、hit-test、Google Play開発者サービス（AR）が必要です。実機未検証。",
+      "body": "対応する空間メッシュ機能付き端末・ブラウザで公開 HTTPS ページを開き、本命で AR を開始してください。部屋をゆっくりスキャンして marker と件数が出ること、認識が消えたら過去の印を残さないことを確認します。派生では marker が存在する間に select し、receipt が表示され、表示切替か終了で消えることを試します。非対応時はセッションを始めず理由が読めることも確認します。 スマホ用プレビューでは、カメラを使わず「スキャン」「見失う」で架空のメッシュを操作できます。派生は「選択」でレシートの発行条件も確認できます。実機ARとは別のシミュレーションです。 Pixel 7のChromeでは「平面ARを開始（Pixel 7）」を押し、カメラを許可して床や机に向けます。派生は印が現れたら画面タップで確定色に切り替えます。これはメッシュ検出ではなく平面ヒットテストです。HTTPS、WebXR immersive-ar、hit-test、Google Play開発者サービス（AR）が必要です。実機未検証。 iPhone 14 ProではSafariで「iPhoneでARを見る」を押し、AR Quick Lookでモデルを床や机に配置できます。これはモデル配置で、メッシュ検出やPixel版の色変更操作は再現しません。iPhone実機未検証です。",
       "bodyEn": "Confirm fresh markers, then a fresh select receipt, and confirm both clear correctly.",
       "links": []
     },
