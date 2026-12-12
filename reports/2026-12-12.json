@@ -1,0 +1,115 @@
+{
+  "date": "2026-12-12",
+  "headline": "現在フレームだけで扱う WebXR メッシュ検出 AR",
+  "headlineEn": "Frame-local WebXR mesh detection AR",
+  "summary": "WebXR Mesh Detection Module の一次情報を参照し、公開 HTTPS から開始できる自作 AR 試作2本を追加しました。検出メッシュは当フレームだけで可視化・判定し、頂点、座標、映像は保存しません。実機検証は未実施です。",
+  "summaryEn": "Two original HTTPS-ready AR studies use current-frame mesh presence only; hardware verification is pending.",
+  "keyTopics": [
+    "mesh-detection は immersive-ar セッションで明示的に要求する機能で、inline XR では利用できない。",
+    "XRFrame.detectedMeshes はそのフレームで追跡中のメッシュ集合であり、meshSpace の pose は毎フレーム取得する。",
+    "仕様はユーザーエージェントがメッシュ詳細を量子化・削減、または非公開にする余地を設け、実空間情報の露出を抑える。",
+    "対応状況は実験的かつ端末・ブラウザ依存なので、機能要求の失敗を別の空間理解があるかのように補わない。"
+  ],
+  "keyTopicsEn": [
+    "Mesh detection is an explicit immersive AR feature, not an inline XR capability.",
+    "Detected meshes and poses are frame-local observations.",
+    "The specification permits reduced detail or omission to protect spatial privacy.",
+    "Support is experimental and device-specific; failures need an honest fallback."
+  ],
+  "links": [
+    {
+      "label": "Today's main sample: Mesh Presence Lantern",
+      "url": "../outputs/2026-12-12_html_mesh_presence_lantern.html"
+    },
+    {
+      "label": "Today's derivative sample: Mesh Receipt Gate",
+      "url": "../outputs/2026-12-12_html_mesh_receipt_gate.html"
+    },
+    {
+      "label": "Immersive Web — WebXR Mesh Detection Module",
+      "url": "https://immersive-web.github.io/real-world-meshing/"
+    },
+    {
+      "label": "W3C — WebXR Device API",
+      "url": "https://www.w3.org/TR/webxr/"
+    },
+    {
+      "label": "Immersive Web — official AR Mesh Detection sample",
+      "url": "https://immersive-web.github.io/webxr-samples/proposals/mesh-detection.html"
+    },
+    {
+      "label": "MDN — requestHitTestSource mesh trackable",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/XRSession/requestHitTestSource"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "Mesh Detection Module は実空間の表面を XRMesh として公開する提案です。公式 sample はメッシュ上の同期 hit test を示します。本日の自作2本は外部デモを並べず、メッシュの完全コピーを扱う前に「今この frame に空間理解があるか」をどう表示・操作へ結び付けるかを最小構成で検証します。",
+      "bodyEn": "The originals focus on frame-local spatial presence before attempting durable mesh copies.",
+      "links": [
+        {
+          "label": "Official mesh detection proposal and sample",
+          "url": "https://immersive-web.github.io/webxr-samples/proposals/mesh-detection.html"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命 Mesh Presence Lantern は、現在追跡されるメッシュの pose に小さな三角ランタンを描き、件数と概算頂点数を画面上だけに出します。派生 Mesh Receipt Gate は、select と同じ可視 frame でメッシュがあるときだけ「詳細なし」の receipt を発行します。どちらもフレームをまたいで頂点や座標を保持しません。",
+      "bodyEn": "Main renders transient mesh markers; derivative accepts only a fresh mesh-backed select.",
+      "links": []
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "user gesture 内で immersive-ar を required local / mesh-detection として request します。各 XRFrame の detectedMeshes から meshSpace を基準座標系へ getPose し、存在する pose だけを各 XRView に WebGL 描画します。visibilitychange と end で frame の観測値と receipt を破棄し、WebGL resource も解放します。対応しない実装は request が失敗するため、mesh-detection を optional と偽って通常 AR が成功したようには扱いません。",
+      "bodyEn": "Require mesh detection, render only current poses per view, and clear state at visibility/end.",
+      "links": []
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ",
+      "titleEn": "Sample data potential and combinations",
+      "body": "保存するなら「feature が拒否されたか」「当フレームにメッシュがあったか」「receipt が確定したか」程度で足ります。頂点配列、indices、semanticLabel、精密 pose、カメラ映像は記録しません。展示なら空間理解の準備度表示、業務 AR なら安全な設置候補の確認、音響ならメッシュの有無だけで切り替わる環境音へ組み合わせられます。",
+      "bodyEn": "Persist coarse availability only; combine it with readiness cues, placement review, or sound states.",
+      "links": []
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "UA が返す頂点密度・更新頻度・semanticLabel の有無、tracking が失われた meshSpace、mesh と plane / depth / hit-test の整合、permission policy を追います。実機では開始、スキャン後の marker、select、visibility change、終了後に marker / receipt が残らないことを確認します。",
+      "bodyEn": "Watch mesh density, update cadence, labels, lost poses, and cleanup on a real device.",
+      "links": []
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "対応する空間メッシュ機能付き端末・ブラウザで公開 HTTPS ページを開き、本命で AR を開始してください。部屋をゆっくりスキャンして marker と件数が出ること、認識が消えたら過去の印を残さないことを確認します。派生では marker が存在する間に select し、receipt が表示され、表示切替か終了で消えることを試します。非対応時はセッションを始めず理由が読めることも確認します。",
+      "bodyEn": "Confirm fresh markers, then a fresh select receipt, and confirm both clear correctly.",
+      "links": []
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "調査: Mesh Detection Module、Device API、公式 proposal sample。設計: 空間メッシュを短命な根拠として扱う。実装: required feature、per-view WebGL、fresh select gate、visibility/end cleanup。次: 対応した mesh だけを明示確認して anchor 化する UX、または low-detail collision 表示です。",
+      "bodyEn": "A frame-local mesh contract is implemented; next comes explicit confirmation before anchoring or low-detail collision visuals.",
+      "links": []
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "メッシュ検出は部屋の完全なデジタル複製を得る許可ではなく、runtime がこの瞬間に公開した表面観測です。空間情報は便利でも私的な環境の特徴を含み得るため、必要な frame で必要な判断だけをし、未取得を推測で埋めない構成が操作の説明可能性とプライバシーを両立します。",
+      "bodyEn": "A mesh is a disclosed observation, not permission to retain a full room model.",
+      "links": []
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 `outputs/2026-12-12_html_mesh_presence_lantern.html` を実装しました。何が動くか: 実機 immersive-ar で当フレームの mesh pose に marker を描き、件数だけを画面に出します。次に足すなら、明示確認後だけ anchor を作る設置 UI です。派生 `outputs/2026-12-12_html_mesh_receipt_gate.html` も実装しました。何が動くか: fresh mesh がある select だけで詳細なし receipt を出します。次に足すなら、実機で許可した粒度を選ぶ DOM Overlay です。どちらも実機未検証です。",
+      "bodyEn": "Main: transient mesh markers; next add explicit anchor confirmation. Derivative: a fresh mesh-backed receipt; next add a consented detail UI. Both await hardware validation.",
+      "links": []
+    }
+  ]
+}
