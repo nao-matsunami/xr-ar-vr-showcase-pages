@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>平面ヒットの現在位置だけを使う、二経路のモバイルAR | 2026-12-13</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .topic-list {
+      display: grid;
+      gap: 12px;
+      padding-left: 22px;
+      margin: 12px 0 0;
+    }
+
+    .topic-list li span {
+      display: block;
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GD2PHJX65F"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GD2PHJX65F');</script></head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.13</p>
+      <h1>平面ヒットの現在位置だけを使う、二経路のモバイルAR</h1>
+      <p class="hero-subtitle">Two-path mobile AR using only the current plane hit</p>
+      <p>Pixel 7 / Chrome の WebXR 平面ヒットテストと、iPhone 14 Pro / Safari の AR Quick Look を明確に分けた自作AR試作2本を公開します。どちらも公開HTTPSから開始でき、スマホ用シミュレーションも併設します。12月12日に両端末で旧サンプルの表示実績はありますが、本日の新規コンテンツは実機未検証です。</p>
+      <p class="en-copy">Two original mobile AR studies separate Pixel WebXR plane hits from iPhone Quick Look placement; today's content awaits hardware validation.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-13_html_plane_pulse_garden.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-12.html">← 2026.12.12</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Plane Pulse Garden</h3>
+              <p>自作の本命AR試作。現在の平面ヒットだけをサンゴ色のパルス印として描く、短命な「ここにある」合図です。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-13_html_plane_pulse_garden.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Plane Focus Gate</h3>
+              <p>派生AR試作。現在の平面があるタップだけを黄の合図に変え、古い位置を確定しない操作ゲートです。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-13_html_plane_focus_gate.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+      <section class="detail-block">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+        <ol class="topic-list">
+          
+            <li>
+              <span>WebXR Hit Test は session 作成時に hit-test を要求し、XRFrame 内の結果だけを現在の空間根拠として扱う。</span>
+              <span class="en-copy">Hit-test evidence is valid only in its XRFrame.</span>
+            </li>
+          
+            <li>
+              <span>immersive-ar の XRWebGLLayer は毎フレーム各 XRView に描画する。過去の hit pose を再利用しない。</span>
+              <span class="en-copy">Immersive AR renders each active XRView every frame.</span>
+            </li>
+          
+            <li>
+              <span>AR Quick Look は Safari で rel=ar の USDZ リンクを開き、iPhone上でモデルを配置・移動・拡縮できる。</span>
+              <span class="en-copy">Quick Look places a USDZ model from an AR link in Safari.</span>
+            </li>
+          
+            <li>
+              <span>Pixel版の平面ヒットとiPhone版のモデル配置はAPIも操作も異なるため、同じ機能だと主張しない。</span>
+              <span class="en-copy">Plane-hit interaction and model placement are deliberately distinguished.</span>
+            </li>
+          
+        </ol>
+      </section>
+  
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>WebXR Hit Test Module は実空間の面との交点を、その frame に限ってアプリへ渡します。Apple の AR Quick Look は Safari からUSDZを実空間へ置く別の経路です。本日の自作2本は、外部デモをカード化せず、この差を操作と画面文言に現しました。</p>
+          <p class="en-copy">The originals make frame-local WebXR placement and USDZ Quick Look placement visibly different.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://immersive-web.github.io/hit-test/" target="_blank" rel="noreferrer">Primary Hit Test specification</a></li>
+          
+            <li><a href="https://developer.apple.com/documentation/arkit/previewing-a-model-with-ar-quick-look" target="_blank" rel="noreferrer">Apple AR Quick Look documentation</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction idea</span></span></h2>
+          <p>本命 Plane Pulse Garden は、Pixelの現在の平面ヒットをサンゴ色のパルスにします。派生 Plane Focus Gate は、可視かつ同一 frame の tap hit だけを青から黄へ変えます。iPhoneでは各ページ専用の自作USDZを配置します。どちらもカメラ映像や平面の座標を記録しません。</p>
+          <p class="en-copy">Pulse makes fresh surface presence legible; Focus Gate confirms only a fresh tap hit.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production note</span></span></h2>
+          <p>Pixel経路は user gesture で immersive-ar を required local / hit-test として request し、viewer reference space から plane hit source を1本だけ作ります。各 frame に getViewerPose と getHitTestResults を読み、各 view にWebGLで描画します。select では event.frame の結果を再取得し、visibilitychange と end で状態を破棄、hit sourceをcancelします。iPhoneは &lt;a rel=ar&gt; と有効な自作USDZを配信します。</p>
+          <p class="en-copy">The Pixel path requires local plus hit-test, draws per view, and cancels its source on end; iPhone uses a dedicated USDZ AR link.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ</span><span class="heading-pair-secondary">Sample data potential and combinations</span></span></h2>
+          <p>保存候補は「AR開始の成否」「現在frameに平面があるか」「同一frameで確認したか」の粗い状態だけです。画像・平面形状・精密座標は不要です。展示なら一時的な案内灯、業務UIなら作業面の確認、音響なら確認時だけ短い音を鳴らす演出と組み合わせられます。</p>
+          <p class="en-copy">Coarse availability and confirmation state are enough for exhibit, task, or audio integrations.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>Pixel 7では実際のセッション開始、平面出現、tap、visibility復帰、終了後に印が残らないことを確認します。iPhone 14 Proでは両USDZのダウンロード、Quick Look起動、床・机への配置、移動・拡縮を確認します。Safari / Chrome の対応差、ARCoreサービスの状態、USDZの読み込み時間も観測対象です。</p>
+          <p class="en-copy">Validate Pixel session/cleanup and iPhone download, Quick Look launch, placement, movement, and scaling.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>Pixel 7ではChromeで公開HTTPSページを開き、「平面ARを開始」→カメラを許可→床または机をゆっくり見る→印が出た状態で画面をタップします。iPhone 14 ProではSafariで「iPhoneでARを見る」→Quick LookのAR→床または机に配置します。未対応や権限拒否時は実機モードを成功扱いにせず、同ページのスマホ用シミュレーションを試してください。</p>
+          <p class="en-copy">Use Chrome on Pixel for a plane hit; use Safari on iPhone for Quick Look placement; use the explicit simulation if unavailable.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>調査: Hit Test / Device API / AR Quick Look。設計: 一時の平面根拠と永続化しない確認を分離。実装: Pixel用 WebXR hit-test renderer、iPhone用専用USDZ、タッチ可能なスマホシミュレーション、終了処理。次: 実機確認後、必要ならユーザーが明示的に選んだものだけを anchor 化する操作です。</p>
+          <p class="en-copy">The next step is explicit, user-approved anchoring after device validation.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>モバイルARは『AR対応』という一語で括ると実装差を隠しやすくなります。WebXRの平面ヒットは現在の観測を使うインタラクションであり、Quick Lookはアセット配置体験です。入口、権限、操作、失敗時の説明を分けることで、端末間の約束を誤解させずに同じ表現テーマを試せます。</p>
+          <p class="en-copy">Separating platform contracts prevents a generic AR label from hiding meaningful differences.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidate</span></span></h2>
+          <p>本命 `outputs/2026-12-13_html_plane_pulse_garden.html` を実装しました。Pixel 7では現在frameの平面にパルスを描き、iPhone 14 Proでは自作Pulse Garden USDZを配置します。次に足すなら、明示選択後だけアンカー化する機能です。派生 `outputs/2026-12-13_html_plane_focus_gate.html` も実装しました。Pixelでは同一frameのtapだけを黄で確定し、iPhoneでは自作Focus Gate USDZを配置します。次に足すなら、確定前後の意図をDOM Overlayで説明するUIです。両方とも本日の新規内容は実機未検証です。</p>
+          <p class="en-copy">Main renders a fresh Pixel pulse and places a dedicated iPhone asset; derivative gates fresh Pixel confirmation and places its own iPhone asset. Both await today's hardware check.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-13_html_plane_pulse_garden.html" target="_blank" rel="noreferrer">本命: Plane Pulse Garden（公開HTTPS）</a></li>
+          
+            <li><a href="https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-13_html_plane_focus_gate.html" target="_blank" rel="noreferrer">派生: Plane Focus Gate（公開HTTPS）</a></li>
+          
+            <li><a href="https://immersive-web.github.io/hit-test/" target="_blank" rel="noreferrer">WebXR Hit Test Module</a></li>
+          
+            <li><a href="https://immersive-web.github.io/webxr/explainer.html" target="_blank" rel="noreferrer">WebXR Device API explainer</a></li>
+          
+            <li><a href="https://developer.apple.com/documentation/arkit/previewing-a-model-with-ar-quick-look" target="_blank" rel="noreferrer">Apple: AR Quick Look を使う</a></li>
+          
+            <li><a href="https://developer.apple.com/quick-look-gallery/" target="_blank" rel="noreferrer">Apple: AR Quick Look Gallery</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-13_html_plane_pulse_garden.html" loading="lazy" allow="xr-spatial-tracking" title="Plane Pulse Garden"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

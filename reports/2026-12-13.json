@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-13",
+  "headline": "平面ヒットの現在位置だけを使う、二経路のモバイルAR",
+  "headlineEn": "Two-path mobile AR using only the current plane hit",
+  "summary": "Pixel 7 / Chrome の WebXR 平面ヒットテストと、iPhone 14 Pro / Safari の AR Quick Look を明確に分けた自作AR試作2本を公開します。どちらも公開HTTPSから開始でき、スマホ用シミュレーションも併設します。12月12日に両端末で旧サンプルの表示実績はありますが、本日の新規コンテンツは実機未検証です。",
+  "summaryEn": "Two original mobile AR studies separate Pixel WebXR plane hits from iPhone Quick Look placement; today's content awaits hardware validation.",
+  "keyTopics": [
+    "WebXR Hit Test は session 作成時に hit-test を要求し、XRFrame 内の結果だけを現在の空間根拠として扱う。",
+    "immersive-ar の XRWebGLLayer は毎フレーム各 XRView に描画する。過去の hit pose を再利用しない。",
+    "AR Quick Look は Safari で rel=ar の USDZ リンクを開き、iPhone上でモデルを配置・移動・拡縮できる。",
+    "Pixel版の平面ヒットとiPhone版のモデル配置はAPIも操作も異なるため、同じ機能だと主張しない。"
+  ],
+  "keyTopicsEn": [
+    "Hit-test evidence is valid only in its XRFrame.",
+    "Immersive AR renders each active XRView every frame.",
+    "Quick Look places a USDZ model from an AR link in Safari.",
+    "Plane-hit interaction and model placement are deliberately distinguished."
+  ],
+  "links": [
+    {
+      "label": "本命: Plane Pulse Garden（公開HTTPS）",
+      "url": "https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-13_html_plane_pulse_garden.html"
+    },
+    {
+      "label": "派生: Plane Focus Gate（公開HTTPS）",
+      "url": "https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-13_html_plane_focus_gate.html"
+    },
+    {
+      "label": "WebXR Hit Test Module",
+      "url": "https://immersive-web.github.io/hit-test/"
+    },
+    {
+      "label": "WebXR Device API explainer",
+      "url": "https://immersive-web.github.io/webxr/explainer.html"
+    },
+    {
+      "label": "Apple: AR Quick Look を使う",
+      "url": "https://developer.apple.com/documentation/arkit/previewing-a-model-with-ar-quick-look"
+    },
+    {
+      "label": "Apple: AR Quick Look Gallery",
+      "url": "https://developer.apple.com/quick-look-gallery/"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "WebXR Hit Test Module は実空間の面との交点を、その frame に限ってアプリへ渡します。Apple の AR Quick Look は Safari からUSDZを実空間へ置く別の経路です。本日の自作2本は、外部デモをカード化せず、この差を操作と画面文言に現しました。",
+      "bodyEn": "The originals make frame-local WebXR placement and USDZ Quick Look placement visibly different.",
+      "links": [
+        {
+          "label": "Primary Hit Test specification",
+          "url": "https://immersive-web.github.io/hit-test/"
+        },
+        {
+          "label": "Apple AR Quick Look documentation",
+          "url": "https://developer.apple.com/documentation/arkit/previewing-a-model-with-ar-quick-look"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命 Plane Pulse Garden は、Pixelの現在の平面ヒットをサンゴ色のパルスにします。派生 Plane Focus Gate は、可視かつ同一 frame の tap hit だけを青から黄へ変えます。iPhoneでは各ページ専用の自作USDZを配置します。どちらもカメラ映像や平面の座標を記録しません。",
+      "bodyEn": "Pulse makes fresh surface presence legible; Focus Gate confirms only a fresh tap hit."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "Pixel経路は user gesture で immersive-ar を required local / hit-test として request し、viewer reference space から plane hit source を1本だけ作ります。各 frame に getViewerPose と getHitTestResults を読み、各 view にWebGLで描画します。select では event.frame の結果を再取得し、visibilitychange と end で状態を破棄、hit sourceをcancelします。iPhoneは <a rel=ar> と有効な自作USDZを配信します。",
+      "bodyEn": "The Pixel path requires local plus hit-test, draws per view, and cancels its source on end; iPhone uses a dedicated USDZ AR link."
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ",
+      "titleEn": "Sample data potential and combinations",
+      "body": "保存候補は「AR開始の成否」「現在frameに平面があるか」「同一frameで確認したか」の粗い状態だけです。画像・平面形状・精密座標は不要です。展示なら一時的な案内灯、業務UIなら作業面の確認、音響なら確認時だけ短い音を鳴らす演出と組み合わせられます。",
+      "bodyEn": "Coarse availability and confirmation state are enough for exhibit, task, or audio integrations."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "Pixel 7では実際のセッション開始、平面出現、tap、visibility復帰、終了後に印が残らないことを確認します。iPhone 14 Proでは両USDZのダウンロード、Quick Look起動、床・机への配置、移動・拡縮を確認します。Safari / Chrome の対応差、ARCoreサービスの状態、USDZの読み込み時間も観測対象です。",
+      "bodyEn": "Validate Pixel session/cleanup and iPhone download, Quick Look launch, placement, movement, and scaling."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "Pixel 7ではChromeで公開HTTPSページを開き、「平面ARを開始」→カメラを許可→床または机をゆっくり見る→印が出た状態で画面をタップします。iPhone 14 ProではSafariで「iPhoneでARを見る」→Quick LookのAR→床または机に配置します。未対応や権限拒否時は実機モードを成功扱いにせず、同ページのスマホ用シミュレーションを試してください。",
+      "bodyEn": "Use Chrome on Pixel for a plane hit; use Safari on iPhone for Quick Look placement; use the explicit simulation if unavailable."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "調査: Hit Test / Device API / AR Quick Look。設計: 一時の平面根拠と永続化しない確認を分離。実装: Pixel用 WebXR hit-test renderer、iPhone用専用USDZ、タッチ可能なスマホシミュレーション、終了処理。次: 実機確認後、必要ならユーザーが明示的に選んだものだけを anchor 化する操作です。",
+      "bodyEn": "The next step is explicit, user-approved anchoring after device validation."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "モバイルARは『AR対応』という一語で括ると実装差を隠しやすくなります。WebXRの平面ヒットは現在の観測を使うインタラクションであり、Quick Lookはアセット配置体験です。入口、権限、操作、失敗時の説明を分けることで、端末間の約束を誤解させずに同じ表現テーマを試せます。",
+      "bodyEn": "Separating platform contracts prevents a generic AR label from hiding meaningful differences."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 `outputs/2026-12-13_html_plane_pulse_garden.html` を実装しました。Pixel 7では現在frameの平面にパルスを描き、iPhone 14 Proでは自作Pulse Garden USDZを配置します。次に足すなら、明示選択後だけアンカー化する機能です。派生 `outputs/2026-12-13_html_plane_focus_gate.html` も実装しました。Pixelでは同一frameのtapだけを黄で確定し、iPhoneでは自作Focus Gate USDZを配置します。次に足すなら、確定前後の意図をDOM Overlayで説明するUIです。両方とも本日の新規内容は実機未検証です。",
+      "bodyEn": "Main renders a fresh Pixel pulse and places a dedicated iPhone asset; derivative gates fresh Pixel confirmation and places its own iPhone asset. Both await today's hardware check."
+    }
+  ]
+}
