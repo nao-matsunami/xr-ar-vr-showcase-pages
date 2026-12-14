@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-14",
+  "headline": "現在入力を取り違えない、モバイルARの手合図試作",
+  "headlineEn": "Mobile AR hand-signal studies without stale input",
+  "summary": "WebXR Hand Input の一次情報を参考に、Pixel 7では実カメラの平面AR、iPhone 14 Proでは専用USDZのAR Quick Lookを明確に分けた自作サンプル2本を公開しました。スマホ用タッチシミュレーションも併設します。本日の新規内容は実機未検証です。",
+  "summaryEn": "Two original mobile AR studies separate Pixel plane AR from iPhone Quick Look, with touch previews; today's content is unverified on hardware.",
+  "keyTopics": [
+    "Hand Input は hand-tracking を明示要求して初めて手関節姿勢を公開する。",
+    "関節 pose はXRFrame時点の観測で、取得不能時は全手を null として扱う。",
+    "Pixel 7のChrome平面ARと、iPhone SafariのQuick Lookは異なる契約である。",
+    "非対応時は実機AR成功と混同しないタッチシミュレーションを提示する。"
+  ],
+  "keyTopicsEn": [
+    "Hand tracking is explicitly negotiated.",
+    "Joint poses are frame-local observations.",
+    "Pixel plane AR and iPhone Quick Look have different contracts.",
+    "The touch preview is explicitly separate from real AR."
+  ],
+  "links": [
+    {
+      "label": "本命: Hand Lantern Garden（公開HTTPS）",
+      "url": "https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-14_html_hand_lantern_garden.html"
+    },
+    {
+      "label": "派生: Hand Pinch Gate（公開HTTPS）",
+      "url": "https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-14_html_hand_pinch_gate.html"
+    },
+    {
+      "label": "W3C WebXR Hand Input Module",
+      "url": "https://www.w3.org/TR/webxr-hand-input-1/"
+    },
+    {
+      "label": "WebXR Device API explainer",
+      "url": "https://immersive-web.github.io/webxr/explainer.html"
+    },
+    {
+      "label": "Apple AR Quick Look",
+      "url": "https://developer.apple.com/documentation/arkit/previewing-a-model-with-ar-quick-look"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "Hand Input Module は手の関節姿勢を公開するための機能です。ただし hand-tracking 未要求時やpose欠落時を勝手に補わないことが重要です。本日の自作2本は、この態度をモバイルで誤解なく伝えるため、Pixelの平面ARとiPhoneのモデル配置を分けました。",
+      "bodyEn": "The studies separate device contracts instead of inventing missing hand poses.",
+      "links": [
+        {
+          "label": "W3C Hand Input Module",
+          "url": "https://www.w3.org/TR/webxr-hand-input-1/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命 Hand Lantern Garden は現在の平面に手のひらを模した短命なランタンを出します。派生 Hand Pinch Gate は同一frameのタップだけを黄の合図にします。スマホ用プレビューでは二点タッチを近づけて、架空の指先とピンチ条件を試せます。",
+      "bodyEn": "Main visualizes a transient lantern; derivative gates a fresh confirmation."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "対応XR機器で手関節を使う場合は immersive session に hand-tracking を明示要求し、XRFrame.getJointPose() の非null poseだけを描画します。Pixel 7経路は代替として required local / hit-test のWebXR平面ARを開始し、select eventのframeからだけ確定します。iPhoneはSafariの rel=ar と自作USDZを使います。end時にはhit sourceとWebGL resourceを解放します。",
+      "bodyEn": "Request hand tracking explicitly; the Pixel fallback uses fresh hit-test evidence and iPhone uses USDZ Quick Look."
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ",
+      "titleEn": "Sample data potential and combinations",
+      "body": "保存候補は機能の可否、現在frameに平面があるか、確認が行われたかという粗い状態だけです。関節座標、カメラ映像、平面座標は保存しません。展示なら合図で変わる照明、業務ARなら確認ステップ、音響なら短いフィードバックと組み合わせられます。",
+      "bodyEn": "Keep coarse availability, not joint coordinates or camera imagery."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "対応XR機器での hand-tracking のgrant、手全体のpose欠落、selectとpinchの競合を追います。Pixel 7では開始、平面出現、tap、終了後の消去を、iPhone 14 ProではUSDZ取得、Quick Look起動、配置、移動、拡縮を確認します。",
+      "bodyEn": "Validate grants, pose loss, and both mobile AR paths on hardware."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "Pixel 7ではChromeで公開HTTPSを開き「平面ARを開始」→カメラ許可→床か机をゆっくり見る→印が出た状態でタップします。iPhone 14 ProではSafariで「iPhoneでARを見る」→Quick LookのAR→床か机に配置します。手追跡が使えない場合は、同ページの二点タッチシミュレーションを試してください。新規実機内容は未検証です。",
+      "bodyEn": "Use Chrome plane AR on Pixel and Quick Look on iPhone; use the labelled touch preview otherwise."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "調査: Hand Input / Device API / Quick Look。設計: 現在入力と代替経路を混同しない。実装: Pixel hit-test、iPhone専用USDZ、二点タッチプレビュー、終了処理。次: 対応XR機器で関節poseを可視化し、明示確認のあとだけanchor化するUXです。",
+      "bodyEn": "Next: pose visualization on compatible XR hardware and explicit anchoring."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "手は親密で高密度な入力です。だからこそ、古い位置を再利用したり、対応していない端末に手追跡があるように見せたりしない設計が必要です。ARの入口ごとの差を画面で説明することが、表現の自由度と操作の信頼を両立させます。",
+      "bodyEn": "Honest capability boundaries preserve trust in high-signal hand input."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 `outputs/2026-12-14_html_hand_lantern_garden.html` を実装しました。Pixelでは現在frameの平面にランタンを描き、iPhoneでは自作ランタンUSDZを置けます。次に足すなら対応XR機器の関節poseランタンです。派生 `outputs/2026-12-14_html_hand_pinch_gate.html` も実装しました。Pixelでは同一frameのtapを確定し、iPhoneでは自作Gate USDZを置けます。次に足すなら明示pinch確認後だけanchorを作る操作です。両方とも本日の新規実機内容は未検証です。",
+      "bodyEn": "Main: transient lantern; derivative: fresh confirmation gate. Both await hardware validation."
+    }
+  ]
+}
