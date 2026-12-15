@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-15",
+  "headline": "表面の意味を足さない、モバイルARの現在frame試作",
+  "headlineEn": "Mobile AR surface studies without inventing meaning",
+  "summary": "WebXR Hit Test Module と Apple AR Quick Look の一次情報を参考に、Pixel 7の実カメラ平面ARとiPhone 14 Proの自作USDZ配置を明確に分けた自作サンプル2本を公開します。両方にスマホ用タッチシミュレーションを併設し、本日の新規経路は実機未検証です。",
+  "summaryEn": "Two original mobile AR studies separate Pixel plane hit testing from iPhone USDZ placement, with touch previews; new paths are hardware-unverified.",
+  "keyTopics": [
+    "Hit Test は plane / mesh / point を対象として指定できる。",
+    "hit result はその XRFrame に結び付くため、古いposeで入力を確定しない。",
+    "Pixel 7のChrome平面ARと、iPhone SafariのQuick Lookは別の実装契約である。",
+    "非対応時は実機ARと明確に分けたタッチプレビューを出す。"
+  ],
+  "keyTopicsEn": [
+    "Hit-test trackables can be specified.",
+    "Results belong to an XRFrame.",
+    "Pixel WebXR and iPhone Quick Look are separate contracts.",
+    "Touch preview remains distinct from device AR."
+  ],
+  "links": [
+    {
+      "label": "本命: Plane Compass Lantern（公開HTTPS）",
+      "url": "https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-15_html_plane_compass_lantern.html"
+    },
+    {
+      "label": "派生: Surface Receipt Gate（公開HTTPS）",
+      "url": "https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-15_html_surface_receipt_gate.html"
+    },
+    {
+      "label": "W3C WebXR Hit Test Module",
+      "url": "https://www.w3.org/TR/webxr-hit-test-1/"
+    },
+    {
+      "label": "Immersive Web official samples",
+      "url": "https://immersive-web.github.io/webxr-samples/"
+    },
+    {
+      "label": "Apple AR Quick Look",
+      "url": "https://developer.apple.com/documentation/arkit/previewing-a-model-with-ar-quick-look"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "Hit Test Module は現実空間との交差を plane / mesh / point として扱えます。本日の自作2本は、planeだけを要求した現在frameの観測に意味を上乗せせず、モバイルで小さな合図と確認に変換します。",
+      "bodyEn": "The studies request plane hits and avoid inventing semantics.",
+      "links": [
+        {
+          "label": "W3C Hit Test Module",
+          "url": "https://www.w3.org/TR/webxr-hit-test-1/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命 Plane Compass Lantern は現在frameの平面だけにシアンの方位ランタンを描きます。派生 Surface Receipt Gate はselectと同じframeにplaneがある時だけ、位置を保存しないreceiptを表示します。タッチプレビューは実機ARと別に、平面発見と確認の感触を試せます。",
+      "bodyEn": "A transient compass is paired with a fresh-select receipt gate."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "Pixel 7経路は公開HTTPSで immersive-ar に local / hit-test をrequired指定し、viewer spaceから entityTypes: [plane] のhit sourceを作ります。select eventのframeで再取得できたposeだけを受け付け、visibility変化とendで状態を破棄、hit sourceをcancelしWebGL resourceを解放します。iPhoneはSafariの画像子を持つ rel=ar リンクと自作USDZを使います。",
+      "bodyEn": "Request plane hit testing, accept fresh select evidence only, and cancel resources on end; use image-child rel=ar USDZ links on iPhone."
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ",
+      "titleEn": "Sample data potential and combinations",
+      "body": "残す候補は機能可否、現在frameにplaneがあるか、確認済みかという粗い状態だけです。カメラ映像、平面座標、メッシュ、部屋の意味は保存しません。展示の照明キュー、業務ARの確認段階、音の短いフィードバックと組み合わせられます。",
+      "bodyEn": "Keep coarse availability state, not imagery, coordinates, meshes, or room labels."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "対応XR機器で entityTypes の可用性と、planeが消えた時の表示、selectが空frameの時の拒否を追います。Pixel 7では開始・平面検出・タップ・終了後の消去を、iPhone 14 ProではUSDZ取得・Quick Look起動・配置・移動・拡縮を確認します。",
+      "bodyEn": "Validate trackable availability and both mobile flows on hardware."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "Pixel 7ではChromeで公開HTTPSを開き「平面ARを開始」→カメラ許可→床か机をゆっくり見る→印が出た時にタップします。iPhone 14 ProではSafariで「iPhoneでARを見る」→Quick LookのAR→床か机に配置します。非対応なら下のシミュレーションを使います。本日の新規実機経路は未検証です。",
+      "bodyEn": "Use Chrome plane AR on Pixel and Quick Look on iPhone; use the labelled simulation otherwise."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "調査: Hit Test / official samples / Quick Look。設計: 観測と意味付けを分ける。実装: Pixel plane hit、iPhone専用USDZ、タッチプレビュー、終了処理。次: 実機で空frame拒否と可視性変化を記録し、明示確認後だけanchor化するUXです。",
+      "bodyEn": "Next: hardware validation and explicit post-confirmation anchoring."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "ARで見つかった表面は、必ずしも机・床・壁という意味を持ちません。短命な観測を短命な表現に留め、確定は現在入力に結び付けると、対応範囲の違う端末でも操作の信頼を保てます。",
+      "bodyEn": "Transient observations deserve transient visuals and explicit confirmation."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 `outputs/2026-12-15_html_plane_compass_lantern.html` を実装しました。Pixelでは現在frameのplaneに方位ランタンを描き、iPhoneでは自作コンパスUSDZを置けます。次に足すなら明示確認後のanchorです。派生 `outputs/2026-12-15_html_surface_receipt_gate.html` も実装しました。Pixelでは同一frameのtapだけをreceipt化し、iPhoneでは自作Receipt Gate USDZを置けます。次に足すならユーザーが選べる保存期間です。両方とも本日の新規実機経路は未検証です。",
+      "bodyEn": "Main: transient compass lantern; derivative: fresh receipt gate. Both await hardware validation."
+    }
+  ]
+}
