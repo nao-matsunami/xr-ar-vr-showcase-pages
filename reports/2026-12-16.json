@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-16",
+  "headline": "固定を急がない、モバイルARのアンカー前試作",
+  "headlineEn": "Mobile AR studies before committing an anchor",
+  "summary": "WebXR Anchors ModuleとApple AR Quick Lookの一次情報を参考に、Pixel 7のカメラ平面ARとiPhone 14 Proの自作USDZ配置を明確に分けた2本を公開します。アンカーは端末差が大きいため固定や永続化を断定せず、現在frameの候補と確認だけを扱います。",
+  "summaryEn": "Two original mobile AR studies separate Pixel plane AR from iPhone USDZ placement and avoid claiming anchor persistence.",
+  "keyTopics": [
+    "WebXR Anchors は immersive-ar の optional feature で、対応は端末・ブラウザ差が大きい。",
+    "hit result から作る anchor は世界理解の更新で姿勢が変わり得る。",
+    "XRAnchor.delete() は不要になった追跡を終了するために必要である。",
+    "Pixel 7のWebXR平面ARとiPhoneのAR Quick Lookは別の実装契約である。"
+  ],
+  "keyTopicsEn": [
+    "Anchors are optional and unevenly supported.",
+    "Anchor poses can be corrected.",
+    "Unused anchors require deletion.",
+    "Pixel WebXR and iPhone Quick Look are distinct contracts."
+  ],
+  "links": [
+    {
+      "label": "本命: Anchor Drift Lantern（公開HTTPS）",
+      "url": "https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-16_html_anchor_drift_lantern.html"
+    },
+    {
+      "label": "派生: Anchor Moment Ledger（公開HTTPS）",
+      "url": "https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-16_html_anchor_moment_ledger.html"
+    },
+    {
+      "label": "WebXR Anchors Module",
+      "url": "https://immersive-web.github.io/anchors/"
+    },
+    {
+      "label": "Immersive Web anchors sample",
+      "url": "https://immersive-web.github.io/webxr-samples/anchors.html"
+    },
+    {
+      "label": "Apple AR Quick Look",
+      "url": "https://developer.apple.com/documentation/arkit/previewing-a-model-with-ar-quick-look"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "Anchors Module はヒットテスト結果から実空間に相対的なアンカーを作れますが、native entityに付くか、姿勢がいつ得られるかは実装に依存します。本日の自作2本は、その不確実性を隠して「固定済み」に見せず、固定前の候補と確認の瞬間を小さな表現にします。",
+      "bodyEn": "The studies keep pre-anchor evidence visible instead of pretending a stable anchor exists.",
+      "links": [
+        {
+          "label": "WebXR Anchors Module",
+          "url": "https://immersive-web.github.io/anchors/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命 Anchor Drift Lantern は現在frameのplaneに、まだ固定しないミント色ランタンを表示します。派生 Anchor Moment Ledger はselectと同じframeのplaneだけを短命な意図receiptにします。両方に、実機ARと区別したスマホ用タッチプレビューを併設しています。",
+      "bodyEn": "A drifting pre-anchor lantern is paired with a frame-local intent ledger."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "Pixel 7経路は公開HTTPSで immersive-ar の local / hit-test をrequired指定し、viewer spaceから plane hit sourceを作ります。select eventのframeで得られたhitだけを受け付け、visibility変化とendで候補を消去し、hit sourceをcancelしてWebGL resourceを解放します。anchors はoptionalかつ端末差が大きいため本日のPixel経路では要求せず、実機で対応可否を確認してから createAnchor と delete を足します。iPhoneはSafariの画像子を持つ rel=ar リンクと自作USDZです。",
+      "bodyEn": "Require plane hit testing, gate confirmation to the select frame, and defer optional anchors until device support is verified."
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ",
+      "titleEn": "Sample data potential and combinations",
+      "body": "残す候補は機能可否、現在frameにplaneがあるか、明示確認したかという粗い状態だけです。カメラ映像、座標、メッシュ、persistent handleは保存しません。展示の短い照明キュー、業務ARの確認段階、音の一拍と組み合わせ、ユーザーが固定を了承した後にだけanchor化する設計へ発展できます。",
+      "bodyEn": "Keep coarse state, not images, coordinates, meshes, or persistent handles."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "対応XR機器で anchors featureのgrant、hit.createAnchorの成否、anchorSpaceの追跡ロスト、delete後の描画停止を確認します。Pixel 7では開始・平面検出・タップ・終了、iPhone 14 ProではUSDZ取得・Quick Look起動・配置・移動・拡縮を確認します。",
+      "bodyEn": "Validate grant, creation, tracking loss, deletion, and both mobile paths on hardware."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "Pixel 7ではChromeで公開HTTPSを開き「平面ARを開始」→カメラ許可→床か机をゆっくり見る→印が出た時にタップします。iPhone 14 ProではSafariで「iPhoneでARを見る」→Quick LookのAR→床か机に配置します。非対応なら下のシミュレーションを使います。本日の新規経路は実機未検証です。",
+      "bodyEn": "Use Chrome plane AR on Pixel and Quick Look on iPhone; use the labelled simulation otherwise."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "調査: Anchors / official samples / Quick Look。設計: 固定前の候補と確定を分ける。実装: Pixel plane hit、iPhone専用USDZ、タッチプレビュー、終了処理。次: 対応端末でのみ optional anchorsを要求し、明示同意後のcreateAnchorと不要時のdeleteを実装します。",
+      "bodyEn": "Next: negotiate optional anchors only on supported hardware, then create and delete with explicit consent."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "ARの安定した見た目は、固定の成功を意味しません。アンカーの可用性、姿勢の更新、追跡ロスト、削除をUIに反映すると、端末差を隠さず操作の信頼を保てます。",
+      "bodyEn": "Stable-looking visuals are not proof of a stable anchor."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 `outputs/2026-12-16_html_anchor_drift_lantern.html` を実装しました。Pixelでは現在frameのplaneに固定前のランタンを描き、iPhoneでは自作ランタンUSDZを置けます。次に足すなら対応端末だけでの明示同意後anchor化です。派生 `outputs/2026-12-16_html_anchor_moment_ledger.html` も実装しました。Pixelでは同一frameのtapを短命receipt化し、iPhoneでは自作レジャー標USDZを置けます。次に足すなら期限付きanchorとdeleteです。両方とも本日の新規実機経路は未検証です。",
+      "bodyEn": "Main: pre-anchor lantern; derivative: frame-local ledger. Both await hardware validation."
+    }
+  ]
+}

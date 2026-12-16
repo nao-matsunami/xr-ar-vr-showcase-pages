@@ -1,0 +1,26 @@
+#usda 1.0
+(
+ defaultPrim = "MomentLedger"
+ metersPerUnit = 1
+ upAxis = "Y"
+)
+def Xform "MomentLedger" {
+ def Material "Gold" {
+  token outputs:surface.connect = </MomentLedger/Gold/S.outputs:surface>
+  def Shader "S" {
+   uniform token info:id = "UsdPreviewSurface"
+   color3f inputs:diffuseColor = (1,0.55,0.08)
+   color3f inputs:emissiveColor = (0.45,0.13,0.01)
+   float inputs:metallic = 0.35
+   float inputs:roughness = 0.22
+   token outputs:surface
+  }
+ }
+ def Mesh "Mark" (prepend apiSchemas=["MaterialBindingAPI"]) {
+  int[] faceVertexCounts = [4,4,4,4,4,4]
+  int[] faceVertexIndices = [0,1,2,3,4,7,6,5,0,4,5,1,1,5,6,2,2,6,7,3,4,0,3,7]
+  point3f[] points = [(-0.16,0,-0.16),(0.16,0,-0.16),(0.16,0,0.16),(-0.16,0,0.16),(-0.16,0.14,-0.16),(0.16,0.14,-0.16),(0.16,0.14,0.16),(-0.16,0.14,0.16)]
+  uniform token subdivisionScheme = "none"
+  rel material:binding = </MomentLedger/Gold>
+ }
+}
