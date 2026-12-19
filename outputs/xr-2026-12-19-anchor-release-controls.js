@@ -1,0 +1,22 @@
+import { startAnchorReleaseAR } from './xr-2026-12-18-anchor-release-runtime.js';
+
+const receiptMode = location.pathname.includes('release_receipt');
+const $ = id => document.getElementById(id);
+const panel = document.createElement('section'); panel.className = 'card';
+panel.innerHTML = `<h2>Pixel 7 / Chrome: 実機 平面AR</h2><p>公開HTTPSで <code>immersive-ar</code>、<code>local</code>、<code>hit-test</code> をrequired、<code>anchors</code> をoptionalで要求します。${receiptMode ? 'selectと同一frameのplaneからanchor作成を試み、作成/非対応/失敗/削除を区別して表示します。' : '現在frameのplaneをまず表示し、対応時だけタップでanchor化します。'} persistent handle は要求・保存しません。</p><p><b>必要:</b> Pixel 7、Chrome、ARCore対応Google Play開発者サービス、カメラ許可、WebGL、HTTPS。anchors は機種・ブラウザ依存です。本日の新規実機経路は未検証。非対応・拒否時は下のプレビューだけが動きます。</p><button id="ar-start">平面ARを開始（Pixel 7）</button><button id="ar-release" disabled>anchorを削除</button><button id="ar-end" disabled>平面ARを終了</button><p id="ar-status" role="status" aria-live="polite">待機中</p><p id="ar-receipt">anchor: 未開始</p>`;
+document.querySelector('main').insertBefore(panel, document.querySelector('main .card'));
+let live = null; const status = s => $('ar-status').textContent = s;
+$('ar-start').onclick = async () => { if (live) return; $('ar-start').disabled = true; status('AR開始を要求中。カメラ許可を確認してください。'); try { live = await startAnchorReleaseAR({
+  color: () => localStorage.getItem('xr19color') === 'amber' ? [1,.55,.1,1] : [.28,.94,.78,1],
+  onSession: (_, info) => { $('ar-end').disabled = false; $('ar-receipt').textContent = info.anchors ? 'anchor: optional feature を取得。平面を見つけてタップ。' : 'anchor: 未対応。平面の現在frame表示だけを使います。'; status('床か机をゆっくり見て、印が出たらタップしてください。'); },
+  onHit: (hit, anchored) => { if (!anchored) status(hit ? '現在frameの平面を検出。タップでanchor化を試せます。' : '平面を探索中です。'); },
+  onSelect: () => { $('ar-receipt').textContent = 'anchor: 同一frameのplane + select を受信。作成可否を確認中…'; },
+  onAnchor: result => { if (result.state === 'created') { $('ar-release').disabled = false; $('ar-receipt').textContent = 'anchor: 作成済み（persistent handle は保存しない）'; status('現在frameのanchor poseだけを描画します。'); } if (result.state === 'unavailable') { $('ar-receipt').textContent = 'anchor: このsessionでは未対応。固定を主張せず平面表示を継続。'; } if (result.state === 'failed') { $('ar-receipt').textContent = 'anchor: 作成失敗（'+result.error+'）。平面表示へ戻ります。'; } if (result.state === 'released') { $('ar-release').disabled = true; $('ar-receipt').textContent = 'anchor: delete済み。古いanchor poseは使いません。'; } },
+  onVisibility: v => { $('ar-release').disabled = true; $('ar-receipt').textContent = 'anchor: visibility '+v+' で表示候補を破棄'; status('古い平面・anchor poseを使用しません。'); },
+  onEnd: () => { live = null; $('ar-start').disabled = false; $('ar-release').disabled = true; $('ar-end').disabled = true; $('ar-receipt').textContent = 'anchor: 終了済み（delete / hit source / WebGLを解放）'; status('平面ARを終了しました。'); }
+}); } catch (e) { live = null; $('ar-start').disabled = false; status('開始できませんでした（'+(e.name || 'Error')+'）。Chrome、ARCore、カメラ許可、HTTPSを確認してください。'); } };
+$('ar-release').onclick = () => live?.release(); $('ar-end').onclick = () => live?.session.end();
+const preview = document.createElement('section'); preview.className = 'card preview'; preview.innerHTML = `<h2>スマホ用プレビュー <small>シミュレーション</small></h2><p>カメラ、WebXR、実空間は使いません。${receiptMode ? '「作成を試す」で状態レシートを確認できます。' : '画面をタッチして架空の候補を置きます。'} 実機ARとは別です。</p><div class="stage"><i></i><b>架空の床面</b></div><p class="out" role="status"></p><button data-a="find">平面を発見</button><button data-a="make">anchor作成を試す</button><button data-a="release">削除</button>`; document.querySelector('main').append(preview);
+const stage = preview.querySelector('.stage'), dot = preview.querySelector('i'), out = preview.querySelector('.out'); let found = false, created = false; const show = s => { dot.style.display = found ? 'block' : 'none'; dot.classList.toggle('made', created); out.textContent = s; };
+stage.addEventListener('pointerdown', e => { const r = stage.getBoundingClientRect(); found = true; created = false; dot.style.left = (e.clientX-r.left)/r.width*100+'%'; dot.style.top = (e.clientY-r.top)/r.height*100+'%'; show('架空の現在frame候補を置きました。'); });
+preview.addEventListener('click', e => { const a = e.target.dataset.a; if (a === 'find') { found = true; created = false; dot.style.left='52%'; dot.style.top='60%'; show('架空の平面を発見しました。'); } if (a === 'make') { created = found; show(found ? '架空のanchorを作成。persistent handleは作りません。' : '先に架空の平面を発見してください。'); } if (a === 'release') { created = false; found = false; show('架空のanchorを削除しました。'); } }); show('タッチして試せます。');
