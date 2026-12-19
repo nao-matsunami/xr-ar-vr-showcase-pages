@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>両端末で選ぶARランタンの色 | 2026-12-20</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .topic-list {
+      display: grid;
+      gap: 12px;
+      padding-left: 22px;
+      margin: 12px 0 0;
+    }
+
+    .topic-list li span {
+      display: block;
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GD2PHJX65F"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GD2PHJX65F');</script></head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.20</p>
+      <h1>両端末で選ぶARランタンの色</h1>
+      <p class="hero-subtitle">Mobile AR anchor color studies</p>
+      <p>Pixelの色選択とiPhone Quick Lookの色別モデルを比較する2本。実機未検証。</p>
+      <p class="en-copy">Two adapted anchor studies compare a selectable Pixel color with a fixed iPhone USDZ.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-20_html_anchor_release_lantern.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-19.html">← 2026.12.19</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Anchor Color Lantern</h3>
+              <p>本命AR試作。固定は永続保存ではありません。対応sessionだけでanchor化を試し、削除後は古いposeを描かない小さなランタンです。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-20_html_anchor_release_lantern.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Anchor Color Receipt</h3>
+              <p>派生AR試作。同一frameのplaneとselectからanchor作成を試した結果を、作成・未対応・失敗・削除に分けて表示します。座標、カメラ映像、persistent handleは保存しません。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-20_html_anchor_release_receipt.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+      <section class="detail-block">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+        <ol class="topic-list">
+          
+            <li>
+              <span>Chrome WebXRは対応AndroidでARCoreを使用する。</span>
+              <span class="en-copy">Anchors track world-understanding changes as an optional feature.</span>
+            </li>
+          
+            <li>
+              <span>hit-testで平面候補を得る。</span>
+              <span class="en-copy">Hit tests negotiate explicit trackable types.</span>
+            </li>
+          
+            <li>
+              <span>anchorはoptionalであり未対応時は平面表示へ戻す。</span>
+              <span class="en-copy">Deleted anchors must not supply stale poses.</span>
+            </li>
+          
+            <li>
+              <span>iPhone SafariはQuick LookでUSDZを配置する。</span>
+              <span class="en-copy">Pixel WebXR and iPhone Quick Look are distinct paths.</span>
+            </li>
+          
+        </ol>
+      </section>
+  
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>Google公式のHello WebXRはhit-testで物体を配置します。AppleのQuick LookはUSDZを実空間へ配置でき、ウェブ側のWebXR処理とは別です。両経路を比較します。</p>
+          <p class="en-copy">The studies make unavailable, failed, created, and released anchor states equally visible.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://immersive-web.github.io/anchors/" target="_blank" rel="noreferrer">WebXR Anchors Module</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction idea</span></span></h2>
+          <p>本命は平面上のランタン、派生はアンカーの状態表示。両方ともPixel側の色をミントまたはアンバーに選べます。iPhoneはミントとアンバーの別々のUSDZを選択します。anchor操作はありません。次は色選択のQuick Lookへの反映を検討します。 iPhoneでは色別ボタンをタップしてQuick Lookに移り、色の変更はページに戻って別モデルを開きます。</p>
+          <p class="en-copy">A lantern returns to a live plane observation after release; a derivative preserves only a coarse lifecycle receipt.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production note</span></span></h2>
+          <p>Pixel 7経路は公開HTTPSで immersive-ar の local / hit-test をrequired、anchorsをoptionalで要求します。viewer spaceから plane hit sourceを作り、select eventのframeにhitがある場合だけ createAnchor を試行します。enabledFeaturesにanchorsがなければ固定を主張しません。visibility変化では候補poseを破棄し、終了時にはhit sourceをcancel、anchorをdelete、WebGL resourceを解放します。iPhoneは画像子を持つ rel=arリンクと自作USDZを使います。</p>
+          <p class="en-copy">Require plane hit testing, negotiate anchors optionally, create only from a select-frame hit, and release all resources on end.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ</span><span class="heading-pair-secondary">Sample data potential and combinations</span></span></h2>
+          <p>残す候補はanchor featureのgrant、作成/失敗/削除、現在frameのplane有無という粗い状態だけです。カメラ映像、座標、メッシュ、persistent handleは保存しません。展示の短い照明キューや業務ARの確認工程と組み合わせる場合も、固定の前提をユーザーが確認できる状態表示として発展できます。</p>
+          <p class="en-copy">Keep coarse lifecycle state, not imagery, poses, meshes, or persistent handles.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>Pixel 7ではanchors featureのgrant、hit.createAnchorの成否、anchorSpaceの追跡ロスト、delete後の描画停止を確認します。iPhone 14 ProではUSDZ取得、Quick Look起動、床/机への配置、移動、拡縮を確認します。実機で結果が得られるまで対応済みとは断定しません。</p>
+          <p class="en-copy">Validate grants, creation, tracking loss, release, and both mobile paths on hardware.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>Pixel 7ではChromeで公開HTTPSを開き『平面ARを開始』→カメラ許可→床か机をゆっくり見る→印が出た時にタップ→作成結果を確認→『anchorを削除』→終了。iPhone 14 ProではSafariで『iPhoneでARを見る』→Quick LookのAR→床か机に配置します。非対応なら下のシミュレーションを使います。本日の新規経路は実機未検証です。</p>
+          <p class="en-copy">Use Chrome plane AR on Pixel and Quick Look on iPhone; use the labelled simulation otherwise.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>調査: Anchors / Hit Test / Quick Look。設計: optional grant、作成、追跡、削除を分離。実装: Pixel plane hit + optional anchors、iPhone専用USDZ、タッチプレビュー、終了処理。次: 対応実機でcreateAnchorとdeleteの実測を行い、必要なら明示同意後だけ短期保持を足します。</p>
+          <p class="en-copy">Next: measure creation and deletion on supported hardware before adding any short-lived retention.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>ARの『固定』は、永続保存や不変の位置を意味しません。機能のgrant、姿勢の更新、追跡ロスト、削除という寿命をUIに含めると、端末差を隠さず使い手の判断を保てます。</p>
+          <p class="en-copy">Anchoring is a negotiated lifecycle, not a promise of permanent position.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidate</span></span></h2>
+          <p>本命 outputs/2026-12-20_html_anchor_release_lantern.html は平面候補と任意のanchorを表示。派生 outputs/2026-12-20_html_anchor_release_receipt.html は作成や削除の状態を表示。どちらもPixelは色選択、iPhoneは色別USDZ配置。次は実機で色と配置の見え方を比較します。両端末で本日分は未検証。</p>
+          <p class="en-copy">Main: anchor-release lantern; derivative: lifecycle receipt. Both await hardware validation.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-20_html_anchor_release_lantern.html" target="_blank" rel="noreferrer">本命 公開HTTPS</a></li>
+          
+            <li><a href="https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-20_html_anchor_release_receipt.html" target="_blank" rel="noreferrer">派生 公開HTTPS</a></li>
+          
+            <li><a href="https://developer.apple.com/quick-look-gallery/" target="_blank" rel="noreferrer">Apple Quick Look</a></li>
+          
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API/Fundamentals" target="_blank" rel="noreferrer">WebXR Fundamentals</a></li>
+          
+            <li><a href="https://developers.google.com/ar/develop/webxr/hello-webxr" target="_blank" rel="noreferrer">Google Hello WebXR</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-20_html_anchor_release_lantern.html" loading="lazy" allow="xr-spatial-tracking" title="Anchor Color Lantern"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>
