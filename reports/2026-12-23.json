@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-23",
+  "headline": "近くと遠くのAR視認性",
+  "headlineEn": "AR visibility near and far",
+  "summary": "光の柱と目印で距離による見え方を比較。PixelとiPhoneの実機検証は未実施。",
+  "summaryEn": "Two mobile AR visibility studies; hardware validation is pending.",
+  "keyTopics": [
+    "WebXRはAndroid ChromeでARCoreを利用。",
+    "hit-testは実世界の面との交点を返す。",
+    "Quick LookはSafariでUSDZを実空間へ配置。",
+    "近遠プレビューは実距離の計測ではない。"
+  ],
+  "keyTopicsEn": [
+    "WebXR uses ARCore on supported Android.",
+    "Hit testing finds intersections with real geometry.",
+    "Quick Look places USDZ models.",
+    "Preview distance is simulated."
+  ],
+  "links": [
+    {
+      "label": "本命 自作サンプル（ローカル）",
+      "url": "../outputs/2026-12-23_html_distance_lantern.html"
+    },
+    {
+      "label": "派生 自作サンプル（ローカル）",
+      "url": "../outputs/2026-12-23_html_distance_receipt.html"
+    },
+    {
+      "label": "本命 公開HTTPS",
+      "url": "https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-23_html_distance_lantern.html"
+    },
+    {
+      "label": "派生 公開HTTPS",
+      "url": "https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-23_html_distance_receipt.html"
+    },
+    {
+      "label": "Google WebXR / ARCore",
+      "url": "https://developers.google.com/ar/develop/webxr/arcore-comparison"
+    },
+    {
+      "label": "Apple Quick Look",
+      "url": "https://developer.apple.com/quick-look-gallery/"
+    },
+    {
+      "label": "WebXR Hit Test 仕様",
+      "url": "https://immersive-web.github.io/hit-test/"
+    },
+    {
+      "label": "公式 Hit Test デモ",
+      "url": "https://immersive-web.github.io/webxr-samples/hit-test.html?usePolyfill=0"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example",
+      "body": "公式Hit Testデモは現実の面に物体を置きます。Apple Quick LookはSafariからUSDZを実空間に置き、移動・拡縮できる別経路です。",
+      "bodyEn": "Official hit-test and Quick Look demonstrate distinct placement paths."
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Interaction idea",
+      "body": "同じ物体を近くと遠くから観察し、色と形の視認性を比べます。派生では目印の小さな形を比べます。プレビューのサイズ切替は実距離の測定ではありません。",
+      "bodyEn": "Compare visibility by changing viewpoint."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Technical notes",
+      "body": "PixelはHTTPS、Chrome、ARCore、WebGL、カメラ許可、immersive-arとlocal / hit-testが必要。anchorsはoptional。終了時にhit source、anchor、描画資源を解放します。iPhoneはrel=arと自作USDZを使用。Quick LookとWebXRは機能が異なります。",
+      "bodyEn": "WebXR requires hit-test; Quick Look uses USDZ."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "Pixelで平面検出・anchor可否・終了、iPhoneでQuick Lookの起動・配置・拡縮、両画面の屋内視認性を実機で確認する。",
+      "bodyEn": "Test both hardware paths."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "Try this",
+      "body": "Pixel 7 ChromeでAR開始、カメラ許可、床を探し、印をタップし前後に移動。iPhone 14 Pro SafariではARボタンからQuick Lookを開いて配置し前後に移動。両端末とも本日分の実機検証は未実施。",
+      "bodyEn": "Move around the placed model on each phone."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "公式仕様を確認→2つの形のプレビューと実機AR経路→配信確認→次は両端末で視認性の実測。",
+      "bodyEn": "Research, implement, publish, then test hardware."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Overview",
+      "body": "プレビューで見かけの差を説明し、実機では自分で移動して比較する。仮想サイズと計測した距離を混同しない。",
+      "bodyEn": "The preview does not measure distance."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Mini prototypes",
+      "body": "本命 outputs/2026-12-23_html_distance_lantern.html は光の柱、派生 outputs/2026-12-23_html_distance_receipt.html は目印。どちらも近／遠のタッチプレビューとPixel平面AR、iPhone Quick Lookを提供。次は実機で色と形の見え方を確認し、距離別の視認性記録を追加。Quick Lookは静的モデル、Pixelは平面表示と任意のanchor操作。",
+      "bodyEn": "Two samples compare a lantern and a marker."
+    }
+  ]
+}
