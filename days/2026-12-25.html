@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>背景とAR目印のコントラスト | 2026-12-25</title>
+  <title>ARの向きと配置を読み取る | 2026-12-25</title>
   <style>
     :root {
       --bg0: #07111a;
@@ -244,12 +244,12 @@
   <main class="shell">
     <section class="hero">
       <p class="date">2026.12.25</p>
-      <h1>背景とAR目印のコントラスト</h1>
-      <p class="hero-subtitle">AR marker contrast against backgrounds</p>
-      <p>明暗と縁取りを比較する2本のタッチ試作と実機向けAR。両端末は実機未検証。</p>
-      <p class="en-copy">Two contrast studies with device AR paths; hardware testing pending.</p>
+      <h1>ARの向きと配置を読み取る</h1>
+      <p class="hero-subtitle">Reading orientation in AR</p>
+      <p>向きの比較と2つの端末別AR経路。実機検証は未実施。</p>
+      <p class="en-copy">Orientation previews and two device-specific AR paths; hardware untested.</p>
       <div class="actions">
-        <a class="primary" href="../outputs/2026-12-25_html_contrast_beacon.html">代表サンプルを開く / Open sample</a>
+        <a class="primary" href="../outputs/2026-12-25_html_direction_beacon.html">代表サンプルを開く / Open sample</a>
         <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
       </div>
     </section>
@@ -268,10 +268,20 @@
         <article class="sample-item">
           <div class="sample-item-head">
             <div>
-              <h3>背景と光のコントラスト</h3>
-              <p>明るい背景と暗い背景で青い目印の見え方を比較。実際の照度や背景を計測する機能ではありません。</p>
+              <h3>方向を示すARビーコン</h3>
+              <p>矢印の向きを切り替え、配置方向を読み取る練習。実機ARでは下記のように端末ごとの表示が異なります。</p>
             </div>
-            <a class="secondary-link" href="../outputs/2026-12-25_html_contrast_beacon.html">開く / Open</a>
+            <a class="secondary-link" href="../outputs/2026-12-25_html_direction_beacon.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>方向を比べるARコンパス</h3>
+              <p>直交する二方向を切り替え、形の判別を比較。実機ARでは下記のように端末ごとの表示が異なります。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-25_html_direction_compass.html">開く / Open</a>
           </div>
         </article>
       
@@ -285,6 +295,16 @@
           </div>
         </article>
       
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>背景と光のコントラスト</h3>
+              <p>明るい背景と暗い背景で青い目印の見え方を比較。実際の照度や背景を計測する機能ではありません。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-25_html_contrast_beacon.html">開く / Open</a>
+          </div>
+        </article>
+      
           </div>
         </section>
         
@@ -293,23 +313,23 @@
         <ol class="topic-list">
           
             <li>
-              <span>WebXR hit-testは実環境の面と交差する位置を求める。</span>
-              <span class="en-copy">Hit tests find surface intersections.</span>
+              <span>WebXR hit-testは現実の面との交点を取得する。</span>
+              <span class="en-copy">WebXR hit tests find real-world intersections.</span>
             </li>
           
             <li>
-              <span>Pixel Chromeでは対応端末のARCoreを利用する。</span>
-              <span class="en-copy">Chrome uses ARCore on supported Android devices.</span>
+              <span>Pixel 7はChrome・ARCoreのimmersive-arを使う。</span>
+              <span class="en-copy">Pixel uses Chrome and ARCore.</span>
             </li>
           
             <li>
-              <span>SafariのQuick LookはUSDZを実空間に配置できる。</span>
-              <span class="en-copy">Quick Look places USDZ models.</span>
+              <span>iPhoneのQuick LookはUSDZを配置・回転・拡縮できる。</span>
+              <span class="en-copy">Quick Look places USDZ.</span>
             </li>
           
             <li>
-              <span>背景明暗と縁取りの比較はシミュレーションであり環境計測ではない。</span>
-              <span class="en-copy">Contrast preview is simulated.</span>
+              <span>向きプレビューは方位センサーやカメラを使用しない。</span>
+              <span class="en-copy">Preview rotation is simulated.</span>
             </li>
           
         </ol>
@@ -317,64 +337,64 @@
   
         <section class="detail-block">
           <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example</span></span></h2>
-          <p>GoogleのHello WebXRは現実の面と交差するレイを使って印を表示。Apple Quick LookはSafariからUSDZの配置と拡縮を提供し、別のAR体験として比較できます。</p>
-          <p class="en-copy">Compare official placement approaches.</p>
+          <p>公式Hit Testデモは現実の面に仮想物を配置。Quick LookはSafariからUSDZを置いて指で回転・拡縮できる。</p>
+          <p class="en-copy">Official hit-test and Quick Look demonstrate distinct placement paths.</p>
           
         </section>
       
 
         <section class="detail-block">
           <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Interaction idea</span></span></h2>
-          <p>明暗の異なる背景で同じ色を見比べ、派生では縁取りを切り替える。これはタッチプレビュー上の比較で、実環境の自動検出ではありません。</p>
-          <p class="en-copy">Compare brightness and outline in a simulation.</p>
+          <p>矢印と十字の向きを90度ずつ変え、画面上の読み取りやすさを比べる。現実の方角は測定しない。</p>
+          <p class="en-copy">Compare visibility by changing viewpoint.</p>
           
         </section>
       
 
         <section class="detail-block">
           <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Technical notes</span></span></h2>
-          <p>Pixel 7 ChromeはHTTPS、WebGL、ARCore、カメラ許可、immersive-ar、local、hit-testを必要とし、anchorsは任意。終了時にhit sourceと描画資源を解放。iPhone Safariはrel=arと自作USDZを利用。</p>
-          <p class="en-copy">WebXR hit-test and Quick Look have distinct requirements.</p>
+          <p>PixelはHTTPS、Chrome、ARCore、WebGL、カメラ許可、immersive-arとlocal / hit-testが必要。anchorsはoptional。終了時にhit sourceと描画資源を解放。iPhoneはSafari、rel=arと自作USDZを利用。</p>
+          <p class="en-copy">WebXR requires hit-test; Quick Look uses USDZ.</p>
           
         </section>
       
 
         <section class="detail-block">
           <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
-          <p>両端末で明るい机と暗い床の視認性、平面検出、カメラ許可、Quick Look起動・配置・終了を実機確認する。</p>
-          <p class="en-copy">Test both device paths.</p>
+          <p>両端末で平面認識、配置、回転の使いやすさと終了を確認。特に機種間で表示形状が異なる点を比較。</p>
+          <p class="en-copy">Test both hardware paths.</p>
           
         </section>
       
 
         <section class="detail-block">
           <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">Try this</span></span></h2>
-          <p>Pixel 7 Chromeで平面ARを開始し、床を探し印をタップ。iPhone 14 Pro SafariでARボタンからQuick Lookを開き、AR表示で床へ配置し移動・拡縮。今回の両機種実機検証は未実施。</p>
-          <p class="en-copy">Follow the device-specific instructions.</p>
+          <p>Pixel 7 Chromeで平面AR開始、カメラを許可し床に向けてタップ。iPhone 14 Pro SafariでARボタンを押し、Quick Lookで配置・回転・拡縮。両端末とも今回の実機検証は未実施。</p>
+          <p class="en-copy">Move around the placed model on each phone.</p>
           
         </section>
       
 
         <section class="detail-block">
           <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
-          <p>一次情報の確認→タッチプレビュー2本と実機向けAR経路→公開と配信確認→実機で見え方を比較。</p>
-          <p class="en-copy">Research, build, publish, and test.</p>
+          <p>公式資料→2種のタッチプレビューと端末別AR→配信確認→実機検証→形状統一。</p>
+          <p class="en-copy">Research, implement, publish, then test hardware.</p>
           
         </section>
       
 
         <section class="detail-block">
           <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Overview</span></span></h2>
-          <p>プレビューは架空の背景で、Pixelは単色の平面マーカー、iPhoneは静的な立体モデル。縁取りや背景切替はAR表示には反映されない。</p>
-          <p class="en-copy">Preview and AR rendering differ.</p>
+          <p>タッチプレビューは疑似的な回転であり、現実の姿勢や方角の計測ではない。Pixelの印とiPhoneの立体は異なる。</p>
+          <p class="en-copy">The preview does not measure distance.</p>
           
         </section>
       
 
         <section class="detail-block">
           <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Mini prototypes</span></span></h2>
-          <p>本命 outputs/2026-12-25_html_contrast_beacon.html は青い目印と背景の明暗比較。派生 outputs/2026-12-25_html_contrast_marker.html は橙の目印の縁取り切替。いずれもPixel平面ARとiPhone自作USDZを用意。次は本命に背景輝度に基づく表示調整、派生に実機AR上の縁取り切替を追加する。両機種の実機検証は未実施。</p>
-          <p class="en-copy">Two original contrast prototypes.</p>
+          <p>本命 outputs/2026-12-25_html_direction_beacon.html は矢印の90度回転プレビュー、派生 outputs/2026-12-25_html_direction_compass.html は十字の回転プレビュー。Pixelでは平面印と任意anchor、iPhoneではそれぞれの自作USDZ立体を配置できる設計。次は両端末で同じ矢印形状と回転操作を実装し視認性を比較。</p>
+          <p class="en-copy">Two samples compare a lantern and a marker.</p>
           
         </section>
       
@@ -384,21 +404,21 @@
                 
     <ul class="link-list">
       
-            <li><a href="../outputs/2026-12-25_html_contrast_beacon.html" target="_blank" rel="noreferrer">本命 自作サンプル（ローカル）</a></li>
+            <li><a href="../outputs/2026-12-25_html_direction_beacon.html" target="_blank" rel="noreferrer">本命 自作サンプル</a></li>
           
-            <li><a href="https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-25_html_contrast_beacon.html" target="_blank" rel="noreferrer">本命 公開HTTPS</a></li>
+            <li><a href="../outputs/2026-12-25_html_direction_compass.html" target="_blank" rel="noreferrer">派生 自作サンプル</a></li>
           
-            <li><a href="../outputs/2026-12-25_html_contrast_marker.html" target="_blank" rel="noreferrer">派生 自作サンプル（ローカル）</a></li>
+            <li><a href="https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-25_html_direction_beacon.html" target="_blank" rel="noreferrer">本命 公開HTTPS</a></li>
           
-            <li><a href="https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-25_html_contrast_marker.html" target="_blank" rel="noreferrer">派生 公開HTTPS</a></li>
-          
-            <li><a href="https://developers.google.com/ar/develop/webxr/hello-webxr" target="_blank" rel="noreferrer">Google Hello WebXR</a></li>
-          
-            <li><a href="https://developer.apple.com/quick-look-gallery/" target="_blank" rel="noreferrer">Apple AR Quick Look</a></li>
+            <li><a href="https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-25_html_direction_compass.html" target="_blank" rel="noreferrer">派生 公開HTTPS</a></li>
           
             <li><a href="https://immersive-web.github.io/hit-test/" target="_blank" rel="noreferrer">WebXR Hit Test 仕様</a></li>
           
-            <li><a href="https://immersive-web.github.io/webxr-samples/hit-test.html?usePolyfill=0" target="_blank" rel="noreferrer">公式 Hit Test デモ</a></li>
+            <li><a href="https://immersive-web.github.io/webxr-samples/hit-test.html" target="_blank" rel="noreferrer">公式 Hit Test デモ</a></li>
+          
+            <li><a href="https://developer.apple.com/quick-look-gallery/" target="_blank" rel="noreferrer">Apple Quick Look</a></li>
+          
+            <li><a href="https://developer.apple.com/documentation/arkit/previewing-a-model-with-ar-quick-look" target="_blank" rel="noreferrer">Quick Look 操作</a></li>
           
     </ul>
   
@@ -408,7 +428,7 @@
 
       <aside class="preview">
         <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
-        <iframe src="../outputs/2026-12-25_html_contrast_beacon.html" loading="lazy" allow="xr-spatial-tracking" title="背景と光のコントラスト"></iframe>
+        <iframe src="../outputs/2026-12-25_html_direction_beacon.html" loading="lazy" allow="xr-spatial-tracking" title="方向を示すARビーコン"></iframe>
       </aside>
     </section>
   </main>
