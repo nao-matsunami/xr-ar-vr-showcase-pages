@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>背景とAR目印のコントラスト | 2026-12-25</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .topic-list {
+      display: grid;
+      gap: 12px;
+      padding-left: 22px;
+      margin: 12px 0 0;
+    }
+
+    .topic-list li span {
+      display: block;
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GD2PHJX65F"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GD2PHJX65F');</script></head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.25</p>
+      <h1>背景とAR目印のコントラスト</h1>
+      <p class="hero-subtitle">AR marker contrast against backgrounds</p>
+      <p>明暗と縁取りを比較する2本のタッチ試作と実機向けAR。両端末は実機未検証。</p>
+      <p class="en-copy">Two contrast studies with device AR paths; hardware testing pending.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-25_html_contrast_beacon.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-23.html">← 2026.12.23</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>背景と光のコントラスト</h3>
+              <p>明るい背景と暗い背景で青い目印の見え方を比較。実際の照度や背景を計測する機能ではありません。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-25_html_contrast_beacon.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>縁取りの見え方</h3>
+              <p>同じ背景で縁取りの有無を比べる派生試作。実際の照度や背景を計測する機能ではありません。</p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-25_html_contrast_marker.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+      <section class="detail-block">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+        <ol class="topic-list">
+          
+            <li>
+              <span>WebXR hit-testは実環境の面と交差する位置を求める。</span>
+              <span class="en-copy">Hit tests find surface intersections.</span>
+            </li>
+          
+            <li>
+              <span>Pixel Chromeでは対応端末のARCoreを利用する。</span>
+              <span class="en-copy">Chrome uses ARCore on supported Android devices.</span>
+            </li>
+          
+            <li>
+              <span>SafariのQuick LookはUSDZを実空間に配置できる。</span>
+              <span class="en-copy">Quick Look places USDZ models.</span>
+            </li>
+          
+            <li>
+              <span>背景明暗と縁取りの比較はシミュレーションであり環境計測ではない。</span>
+              <span class="en-copy">Contrast preview is simulated.</span>
+            </li>
+          
+        </ol>
+      </section>
+  
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example</span></span></h2>
+          <p>GoogleのHello WebXRは現実の面と交差するレイを使って印を表示。Apple Quick LookはSafariからUSDZの配置と拡縮を提供し、別のAR体験として比較できます。</p>
+          <p class="en-copy">Compare official placement approaches.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Interaction idea</span></span></h2>
+          <p>明暗の異なる背景で同じ色を見比べ、派生では縁取りを切り替える。これはタッチプレビュー上の比較で、実環境の自動検出ではありません。</p>
+          <p class="en-copy">Compare brightness and outline in a simulation.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Technical notes</span></span></h2>
+          <p>Pixel 7 ChromeはHTTPS、WebGL、ARCore、カメラ許可、immersive-ar、local、hit-testを必要とし、anchorsは任意。終了時にhit sourceと描画資源を解放。iPhone Safariはrel=arと自作USDZを利用。</p>
+          <p class="en-copy">WebXR hit-test and Quick Look have distinct requirements.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>両端末で明るい机と暗い床の視認性、平面検出、カメラ許可、Quick Look起動・配置・終了を実機確認する。</p>
+          <p class="en-copy">Test both device paths.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">Try this</span></span></h2>
+          <p>Pixel 7 Chromeで平面ARを開始し、床を探し印をタップ。iPhone 14 Pro SafariでARボタンからQuick Lookを開き、AR表示で床へ配置し移動・拡縮。今回の両機種実機検証は未実施。</p>
+          <p class="en-copy">Follow the device-specific instructions.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>一次情報の確認→タッチプレビュー2本と実機向けAR経路→公開と配信確認→実機で見え方を比較。</p>
+          <p class="en-copy">Research, build, publish, and test.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Overview</span></span></h2>
+          <p>プレビューは架空の背景で、Pixelは単色の平面マーカー、iPhoneは静的な立体モデル。縁取りや背景切替はAR表示には反映されない。</p>
+          <p class="en-copy">Preview and AR rendering differ.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Mini prototypes</span></span></h2>
+          <p>本命 outputs/2026-12-25_html_contrast_beacon.html は青い目印と背景の明暗比較。派生 outputs/2026-12-25_html_contrast_marker.html は橙の目印の縁取り切替。いずれもPixel平面ARとiPhone自作USDZを用意。次は本命に背景輝度に基づく表示調整、派生に実機AR上の縁取り切替を追加する。両機種の実機検証は未実施。</p>
+          <p class="en-copy">Two original contrast prototypes.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="../outputs/2026-12-25_html_contrast_beacon.html" target="_blank" rel="noreferrer">本命 自作サンプル（ローカル）</a></li>
+          
+            <li><a href="https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-25_html_contrast_beacon.html" target="_blank" rel="noreferrer">本命 公開HTTPS</a></li>
+          
+            <li><a href="../outputs/2026-12-25_html_contrast_marker.html" target="_blank" rel="noreferrer">派生 自作サンプル（ローカル）</a></li>
+          
+            <li><a href="https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-25_html_contrast_marker.html" target="_blank" rel="noreferrer">派生 公開HTTPS</a></li>
+          
+            <li><a href="https://developers.google.com/ar/develop/webxr/hello-webxr" target="_blank" rel="noreferrer">Google Hello WebXR</a></li>
+          
+            <li><a href="https://developer.apple.com/quick-look-gallery/" target="_blank" rel="noreferrer">Apple AR Quick Look</a></li>
+          
+            <li><a href="https://immersive-web.github.io/hit-test/" target="_blank" rel="noreferrer">WebXR Hit Test 仕様</a></li>
+          
+            <li><a href="https://immersive-web.github.io/webxr-samples/hit-test.html?usePolyfill=0" target="_blank" rel="noreferrer">公式 Hit Test デモ</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-25_html_contrast_beacon.html" loading="lazy" allow="xr-spatial-tracking" title="背景と光のコントラスト"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

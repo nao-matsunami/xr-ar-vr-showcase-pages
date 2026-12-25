@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-25",
+  "headline": "背景とAR目印のコントラスト",
+  "headlineEn": "AR marker contrast against backgrounds",
+  "summary": "明暗と縁取りを比較する2本のタッチ試作と実機向けAR。両端末は実機未検証。",
+  "summaryEn": "Two contrast studies with device AR paths; hardware testing pending.",
+  "keyTopics": [
+    "WebXR hit-testは実環境の面と交差する位置を求める。",
+    "Pixel Chromeでは対応端末のARCoreを利用する。",
+    "SafariのQuick LookはUSDZを実空間に配置できる。",
+    "背景明暗と縁取りの比較はシミュレーションであり環境計測ではない。"
+  ],
+  "keyTopicsEn": [
+    "Hit tests find surface intersections.",
+    "Chrome uses ARCore on supported Android devices.",
+    "Quick Look places USDZ models.",
+    "Contrast preview is simulated."
+  ],
+  "links": [
+    {
+      "label": "本命 自作サンプル（ローカル）",
+      "url": "../outputs/2026-12-25_html_contrast_beacon.html"
+    },
+    {
+      "label": "本命 公開HTTPS",
+      "url": "https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-25_html_contrast_beacon.html"
+    },
+    {
+      "label": "派生 自作サンプル（ローカル）",
+      "url": "../outputs/2026-12-25_html_contrast_marker.html"
+    },
+    {
+      "label": "派生 公開HTTPS",
+      "url": "https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-25_html_contrast_marker.html"
+    },
+    {
+      "label": "Google Hello WebXR",
+      "url": "https://developers.google.com/ar/develop/webxr/hello-webxr"
+    },
+    {
+      "label": "Apple AR Quick Look",
+      "url": "https://developer.apple.com/quick-look-gallery/"
+    },
+    {
+      "label": "WebXR Hit Test 仕様",
+      "url": "https://immersive-web.github.io/hit-test/"
+    },
+    {
+      "label": "公式 Hit Test デモ",
+      "url": "https://immersive-web.github.io/webxr-samples/hit-test.html?usePolyfill=0"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example",
+      "body": "GoogleのHello WebXRは現実の面と交差するレイを使って印を表示。Apple Quick LookはSafariからUSDZの配置と拡縮を提供し、別のAR体験として比較できます。",
+      "bodyEn": "Compare official placement approaches."
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Interaction idea",
+      "body": "明暗の異なる背景で同じ色を見比べ、派生では縁取りを切り替える。これはタッチプレビュー上の比較で、実環境の自動検出ではありません。",
+      "bodyEn": "Compare brightness and outline in a simulation."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Technical notes",
+      "body": "Pixel 7 ChromeはHTTPS、WebGL、ARCore、カメラ許可、immersive-ar、local、hit-testを必要とし、anchorsは任意。終了時にhit sourceと描画資源を解放。iPhone Safariはrel=arと自作USDZを利用。",
+      "bodyEn": "WebXR hit-test and Quick Look have distinct requirements."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "両端末で明るい机と暗い床の視認性、平面検出、カメラ許可、Quick Look起動・配置・終了を実機確認する。",
+      "bodyEn": "Test both device paths."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "Try this",
+      "body": "Pixel 7 Chromeで平面ARを開始し、床を探し印をタップ。iPhone 14 Pro SafariでARボタンからQuick Lookを開き、AR表示で床へ配置し移動・拡縮。今回の両機種実機検証は未実施。",
+      "bodyEn": "Follow the device-specific instructions."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "一次情報の確認→タッチプレビュー2本と実機向けAR経路→公開と配信確認→実機で見え方を比較。",
+      "bodyEn": "Research, build, publish, and test."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Overview",
+      "body": "プレビューは架空の背景で、Pixelは単色の平面マーカー、iPhoneは静的な立体モデル。縁取りや背景切替はAR表示には反映されない。",
+      "bodyEn": "Preview and AR rendering differ."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Mini prototypes",
+      "body": "本命 outputs/2026-12-25_html_contrast_beacon.html は青い目印と背景の明暗比較。派生 outputs/2026-12-25_html_contrast_marker.html は橙の目印の縁取り切替。いずれもPixel平面ARとiPhone自作USDZを用意。次は本命に背景輝度に基づく表示調整、派生に実機AR上の縁取り切替を追加する。両機種の実機検証は未実施。",
+      "bodyEn": "Two original contrast prototypes."
+    }
+  ]
+}
