@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-26",
+  "headline": "AR配置前の余白を眺める",
+  "headlineEn": "Exploring space around AR objects",
+  "summary": "架空の余白プレビューと端末別ARを2本制作。実機検証は未実施。",
+  "summaryEn": "Two spacing previews and device-specific AR paths; hardware untested.",
+  "keyTopics": [
+    "WebXR hit-testは実世界の交点と向きを返す。",
+    "ChromeのWebXRは対応AndroidでARCoreを利用する。",
+    "Quick LookはUSDZをSafariから実空間へ配置する。",
+    "プレビューのサイズ切替は距離計測ではない。"
+  ],
+  "keyTopicsEn": [
+    "WebXR hit testing estimates intersections.",
+    "Chrome uses ARCore on supported Android devices.",
+    "Quick Look places USDZ models.",
+    "Preview scaling is simulated."
+  ],
+  "links": [
+    {
+      "label": "余白のリング 自作",
+      "url": "../outputs/2026-12-26_html_breathing_ring.html"
+    },
+    {
+      "label": "余白のリング 公開HTTPS",
+      "url": "https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-26_html_breathing_ring.html"
+    },
+    {
+      "label": "余白のリング iPhone USDZ",
+      "url": "https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-26_iphone_breathing_ring.usdz"
+    },
+    {
+      "label": "余白のステップ 自作",
+      "url": "../outputs/2026-12-26_html_breathing_steps.html"
+    },
+    {
+      "label": "余白のステップ 公開HTTPS",
+      "url": "https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-26_html_breathing_steps.html"
+    },
+    {
+      "label": "余白のステップ iPhone USDZ",
+      "url": "https://nao-matsunami.github.io/xr-ar-vr-showcase-pages/outputs/2026-12-26_iphone_breathing_steps.usdz"
+    },
+    {
+      "label": "Google Hello WebXR",
+      "url": "https://developers.google.com/ar/develop/webxr/hello-webxr"
+    },
+    {
+      "label": "WebXR Hit Test 仕様",
+      "url": "https://immersive-web.github.io/hit-test/"
+    },
+    {
+      "label": "Apple Quick Look",
+      "url": "https://developer.apple.com/quick-look-gallery/"
+    },
+    {
+      "label": "Apple 操作方法",
+      "url": "https://developer.apple.com/documentation/arkit/previewing-a-model-with-ar-quick-look"
+    }
+  ],
+  "sections": [
+    {
+      "title": "注目事例と何が面白いか",
+      "body": "Google Hello WebXRは画面中央からのhit-testで実空間に物体を置く。Apple Quick LookはSafariからUSDZを配置しタッチで拡縮・回転する。"
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "body": "枠と階段を使い、架空のサイズ切替で周囲の余白を比較する。実環境の距離測定ではない。"
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "body": "PixelはHTTPS、Chrome、ARCore、WebGL、カメラ、immersive-arとhit-testが必要。anchorsは任意で、終了時にhit sourceをキャンセル。iPhoneはSafariのrel=arとUSDZを使用。"
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "body": "実機で認識・配置・終了とUSDZのサイズを検証し、Pixelの形状とiPhoneの立体の差を縮める。"
+    },
+    {
+      "title": "試すならこれ",
+      "body": "Pixel 7 Chromeで平面AR開始、カメラを許可し床に向けマーカーをタップ。iPhone 14 Pro SafariではAR画像をタップして配置し拡縮。どちらも今回の実機確認は未実施。"
+    },
+    {
+      "title": "進行マップ",
+      "body": "公式資料→試作2本→配信確認→両端末で実機検証→共通形状の検討。"
+    },
+    {
+      "title": "俯瞰メモ",
+      "body": "タッチプレビューは架空の表示で実空間の測定ではない。Pixelの平面マーカーとiPhoneの静的立体は別の表現。"
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "body": "本命 outputs/2026-12-26_html_breathing_ring.html は枠の余白を切り替えるプレビューと各端末のAR。次はPixelにも枠の3D形状を描く。派生 outputs/2026-12-26_html_breathing_steps.html は階段状の余白を比較し同じ端末別ARを用意。次は実寸目盛りを追加してサイズを比較する。いずれも端末実機は未検証。"
+    }
+  ]
+}
